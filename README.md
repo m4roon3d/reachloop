@@ -25,6 +25,11 @@ It runs in two places from the same file:
 - A final caption preview with the "…more" cut line, a camera line and your signature, ready to copy
 - **More from AI** card: a pack of 5 hooks (each with which slide to lead with), three caption tones (story, minimal, question) with their own 5 hashtags, alt text plus search keywords (shows which are already in your caption), and for carousels a swipe plan with a one-line note per slide that you can add to the caption as numbered lines
 - Preview overlays: a feed 4:5 crop and Reel/Story safe zones (approximate) over your slides
+- Photo cull: scores every slide for sharpness, light and composition, flags near-duplicates, and can put the picks first or keep only them
+- Cover picker: best cover (or clip frame) with cover text, previewed in the 3:4 grid crop
+- Story pack: three Story frames with sticker ideas to promote a post
+- Comment replies: paste comments, get replies in your voice (not saved)
+- Hook style: each post can carry its hook style; Plan shows which style earns more sends and saves
 - Saves finished 1080px slides
 
 **Reach check**

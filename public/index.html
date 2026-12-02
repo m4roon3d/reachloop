@@ -813,6 +813,7 @@ function renderEditor(m){
         <label class="f" for="cap">Caption <span class="hint">Line one is your hook: about the first 125 characters show before "more".</span>
           <textarea id="cap" rows="8" placeholder="Write it yourself or let ${AI} draft it">${esc(p.caption)}</textarea></label>
         <div class="row" style="justify-content:space-between"><span class="count" id="capCount"></span><span class="count" id="hookCount"></span></div>
+        <label class="small row" style="gap:8px;flex-wrap:wrap">Hook style <select id="hookStyle" class="ovsel">${HOOK_STYLES.map(([k,l])=>`<option value="${k}" ${(p.hookStyle||'')===k?'selected':''}>${l}</option>`).join('')}</select><span class="muted">Tracked in your results</span></label>
         <div class="stack" style="gap:5px"><div class="row" style="justify-content:space-between"><h3>Hashtags</h3><span class="count" id="tagCount"></span></div>
           <div class="tags" id="tags"></div>
           <span class="muted small">Instagram allows 5 per post. Mix one genre tag, two subject tags and two place or community tags.</span>
@@ -908,6 +909,7 @@ function bindEditor(){
   $('#loc').oninput=e=>{p.location=e.target.value;p.locSource='typed';touch();clearTimeout(S._lt);S._lt=setTimeout(paintLoc,400)};
   $('#cap').oninput=e=>{p.caption=e.target.value;touch();paintFinal()};
   $('#fc').oninput=e=>{p.firstComment=e.target.value;touch()};
+  $('#hookStyle').onchange=e=>{p.hookStyle=e.target.value;touch()};
   $('#gearT').onchange=e=>{S.settings.gearLine=e.target.checked;saveSettings();paintFinal()};
   $('#copyBtn').onclick=copyCaption;
   $('#saveImgs').onclick=saveImages;
@@ -1058,7 +1060,7 @@ function paintHooks(){
   const p=D(), b=$('#hooksBox'); if(!b) return;
   if(!p.hooks||!p.hooks.length){b.innerHTML='';return}
   b.innerHTML=`<h3 style="margin-bottom:6px">Opening lines · tap to use</h3><div class="hooks">${p.hooks.map((h,i)=>`<button class="hook" data-h="${i}">${esc(h)}</button>`).join('')}</div>`;
-  b.onclick=e=>{const t=e.target.closest('[data-h]'); if(!t) return; const h=p.hooks[+t.dataset.h]; const lines=(p.caption||'').split('\n'); lines[0]=h; p.caption=lines.join('\n'); $('#cap').value=p.caption; touch(); paintFinal()};
+  b.onclick=e=>{const t=e.target.closest('[data-h]'); if(!t) return; const h=p.hooks[+t.dataset.h]; if(+t.dataset.h>0){ p.hookStyle=['','story','observation'][+t.dataset.h]||p.hookStyle; if($('#hookStyle')) $('#hookStyle').value=p.hookStyle||'' } const lines=(p.caption||'').split('\n'); lines[0]=h; p.caption=lines.join('\n'); $('#cap').value=p.caption; touch(); paintFinal()};
 }
 function normTag(s){return s.replace(/^#+/,'').replace(/[^\p{L}\p{N}_]/gu,'').toLowerCase()}
 function paintTags(){
@@ -1575,7 +1577,8 @@ RULES
 - Instagram allows at most 5 hashtags per post. Return exactly 5, lowercase, without "#": ${isProduct()?'1 broad topic tag, 2 specific subject tags, 2 audience or community tags':'1 photography-genre tag, 2 subject or style tags, 2 place or community tags'}. Never use #explore, #viral, #reels, #instagood, #photooftheday or similar spam tags.
 - Instagram search reads captions: weave in the plain words people search (subject, place, genre) naturally.
 - "caption": the first line is the hook (under 110 characters, makes people tap "more", no hashtags). Then 2 to 4 short paragraphs, honest and specific to what is in the photo, at most 2 emoji, ending with one easy question that invites a comment. Do not include hashtags, camera settings or a signature; they are added separately. Under 1100 characters. Use line breaks between paragraphs.
-- "hooks": 3 alternative first lines in different styles (curiosity, story, observation). The first one must equal the caption's first line.
+- "hooks": 3 alternative first lines in different styles, in this order: curiosity, story, observation. The first one must equal the caption's first line.
+- "hookStyle": the style of the caption's first line, one of curiosity, story, observation, question, bold or other.
 - "altText": one plain description per slide, under 120 characters each, ${n} items.
 - "firstComment": one short comment to pin (a behind-the-shot detail or a question).
 - "reel": ${reel?'{"onScreenHooks": 3 options of at most 7 words for the first 2 seconds, "beats": 3 to 5 edit beats with rough seconds, "audioMood": the mood and tempo of audio to search for in Instagram\'s library (do not name specific copyrighted songs), "coverText": at most 4 words}':'null'}
@@ -1583,7 +1586,7 @@ RULES
 - "tips": 2 short tips specific to this post (for example a collab or location tag, a Story idea, a community to share with).
 
 Reply with only this JSON:
-{"hooks":["",""," "],"caption":"","hashtags":["","","","",""],"altText":[""],"firstComment":"","reel":null,"carouselOrder":null,"tips":["",""]}`;
+{"hooks":["",""," "],"hookStyle":"","caption":"","hashtags":["","","","",""],"altText":[""],"firstComment":"","reel":null,"carouselOrder":null,"tips":["",""]}`;
 }
 async function runAI(){
   const p=D(); if(!S.sample||!p.images.length||S.aiBusy) return;
@@ -1594,6 +1597,7 @@ async function runAI(){
     const r=await S.sample.json(prompt,{images,signal:S.aiCtl.signal,cache:false,onText:()=>{const m=$('#aiMsg'); if(m) m.textContent='Writing…'}});
     if(!r||typeof r!=='object') throw {code:'invalid_json'};
     if(typeof r.caption==='string') p.caption=r.caption.trim();
+    if(r.hookStyle!==undefined) p.hookStyle=normHookStyle(r.hookStyle);
     if(Array.isArray(r.hooks)) p.hooks=r.hooks.filter(x=>typeof x==='string'&&x.trim()).slice(0,3);
     if(Array.isArray(r.hashtags)) p.tags=[...new Set(r.hashtags.map(x=>normTag(String(x))).filter(Boolean))].slice(0,5);
     if(Array.isArray(r.altText)) p.alt=p.images.map((_,i)=>String(r.altText[i]||p.alt[i]||''));
@@ -1777,9 +1781,9 @@ function paintStudio(){
   let h=`<div class="row" style="justify-content:space-between"><h3>More from ${AI}</h3></div>`;
   if(!S.sample){ h+=`<p class="muted small" style="margin:0">${S.web?'These tools need AI writing: add your passcode in Profile.':'These tools need this page open inside Claude.'}</p>`; }
   else{
-    h+=`<div class="row wrap"><button class="btn sm" data-st="hooks" ${busy||!has?'disabled':''}>5 hooks</button><button class="btn sm" data-st="tones" ${busy||!has?'disabled':''}>Caption tones</button><button class="btn sm" data-st="alt" ${busy||!has?'disabled':''}>Alt text + keywords</button>${car?`<button class="btn sm" data-st="swipe" ${busy?'disabled':''}>Plan the swipe</button>`:''}</div>`;
+    h+=`<div class="row wrap"><button class="btn sm" data-st="hooks" ${busy||!has?'disabled':''}>5 hooks</button><button class="btn sm" data-st="tones" ${busy||!has?'disabled':''}>Caption tones</button><button class="btn sm" data-st="alt" ${busy||!has?'disabled':''}>Alt text + keywords</button>${car?`<button class="btn sm" data-st="swipe" ${busy?'disabled':''}>Plan the swipe</button>`:''}${studioExtraButtons(p,busy,has)}</div>`;
     if(!has) h+=`<p class="muted small" style="margin:0">Add a photo first.</p>`;
-    if(busy&&['hooks','tones','alt','swipe'].includes(S.studioBusy)) h+=studioSpin(S.studioBusy);
+    if(busy&&['hooks','tones','alt','swipe','cull','cover','story'].includes(S.studioBusy)) h+=studioSpin(S.studioBusy);
   }
   if(p.hookPack&&p.hookPack.length) h+=`<div class="stack" style="gap:6px"><h3>Hook pack · tap to use</h3><div class="hooks">${p.hookPack.map((x,i)=>`<button class="hook" data-hp="${i}">${x.style?`<span class="muted small">${esc(x.style)}</span><br>`:''}${esc(x.text)}<br><span class="muted small">Lead with slide ${x.slide}${x.note?': '+esc(x.note):''}</span></button>`).join('')}</div></div>`;
   if(p.captionPack&&p.captionPack.length) h+=`<div class="stack" style="gap:8px"><h3>Caption tones</h3>${p.captionPack.map((v,i)=>`<div class="card stack" style="gap:6px;background:var(--bg)"><div class="row" style="justify-content:space-between"><strong style="text-transform:capitalize">${esc(v.tone||'Option '+(i+1))}</strong><button class="btn sm primary" data-cp="${i}">Use this</button></div><div class="small" style="white-space:pre-wrap;margin:0">${esc(v.caption)}</div>${v.hashtags.length?`<div class="mono muted">${v.hashtags.map(t=>'#'+esc(t)).join(' ')}</div>`:''}</div>`).join('')}<span class="muted small">Using one replaces your caption, hashtags and pinned comment.</span></div>`;
@@ -1790,10 +1794,12 @@ function paintStudio(){
   if(car&&p.images.some(im=>im.note)){
     h+=`<div class="stack" style="gap:6px"><h3>Slide by slide</h3>${p.images.map((im,i)=>`<div class="nrow"><img src="${esc(im.src)}" alt="Slide ${i+1}"><label class="f" style="gap:2px" for="sn${i}"><span class="muted small">Slide ${i+1}${im.role?' · '+esc(im.role):''}</span><input type="text" id="sn${i}" data-note="${i}" value="${esc(im.note||'')}" placeholder="One line for this slide"></label></div>`).join('')}<div class="row"><button class="btn sm" data-st="notes2cap">Add numbered notes to caption</button></div></div>`;
   }
+  h+=studioExtraSections(p,busy);
   b.innerHTML=h;
   b.onclick=e=>{
-    const t=e.target.closest('[data-st],[data-hp],[data-cp]'); if(!t) return;
-    if(t.dataset.hp!=null){ const x=p.hookPack[+t.dataset.hp]; if(!x) return; const lines=(p.caption||'').split('\n'); lines[0]=x.text; p.caption=lines.join('\n'); $('#cap').value=p.caption; touch(); paintFinal(); paintStudio(); toast('Opening line set'); return }
+    const t=e.target.closest('[data-st],[data-hp],[data-cp],[data-xq]'); if(!t) return;
+    if(studioExtraClick(t,p)) return;
+    if(t.dataset.hp!=null){ const x=p.hookPack[+t.dataset.hp]; if(!x) return; p.hookStyle=normHookStyle(x.style); if($('#hookStyle')) $('#hookStyle').value=p.hookStyle; const lines=(p.caption||'').split('\n'); lines[0]=x.text; p.caption=lines.join('\n'); $('#cap').value=p.caption; touch(); paintFinal(); paintStudio(); toast('Opening line set'); return }
     if(t.dataset.cp!=null){ const v=p.captionPack[+t.dataset.cp]; if(!v) return; p.caption=v.caption; if(v.hashtags.length) p.tags=v.hashtags.slice(); if(v.firstComment) p.firstComment=v.firstComment; $('#cap').value=p.caption; $('#fc').value=p.firstComment||''; touch(); paintTags(); paintFinal(); paintChecks(); paintStudio(); toast('Caption set'); return }
     const k=t.dataset.st;
     if(k==='stop') S.studioCtl&&S.studioCtl.abort();
@@ -1809,7 +1815,7 @@ function paintStudio(){
       p.caption=(ls.length?ls.join('\n')+'\n\n':'')+lines.join('\n'); $('#cap').value=p.caption; touch(); paintFinal(); toast('Notes added to the caption');
     }
   };
-  b.oninput=e=>{ const i=e.target.dataset&&e.target.dataset.note; if(i!=null&&p.images[+i]){ p.images[+i].note=e.target.value; touch() } };
+  b.oninput=e=>{ if(studioExtraInput(e,p)) return; const i=e.target.dataset&&e.target.dataset.note; if(i!=null&&p.images[+i]){ p.images[+i].note=e.target.value; touch() } };
 }
 
 /* --- reels view: storyboard and trend-fit --- */
@@ -1877,6 +1883,222 @@ function overlaySVG(W,H,mode){
   return dim(r)+`<rect x="${x}" y="${y}" width="${w}" height="${top}" fill="${red}"/><rect x="${x}" y="${y+h-bot}" width="${w}" height="${bot}" fill="${red}"/><rect x="${x}" y="${y+top}" width="${side}" height="${h-top-bot}" fill="${red}"/><rect x="${x+w-side}" y="${y+top}" width="${side}" height="${h-top-bot}" fill="${red}"/>`
     +`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#fff" stroke-dasharray="8 6" stroke-width="2"/>`
     +txt(x+w/2,y+top/2+fs*.35,'top bar')+txt(x+w/2,y+h-bot/2+fs*.35,'caption, audio, buttons');
+}
+
+/* ---------- quick wins: photo cull, cover picker, story pack, comment replies, hook-style tracking ---------- */
+const HOOK_STYLES=[['','Not set'],['curiosity','Curiosity'],['story','Story'],['observation','Observation'],['question','Question'],['bold','Bold claim'],['other','Other']];
+const normHookStyle=s=>{ s=String(s||'').toLowerCase(); const m=HOOK_STYLES.find(([k])=>k&&s.includes(k)); return m?m[0]:(s.trim()?'other':'') };
+Object.assign(STUDIO_LABEL,{cull:'Rating your photos',cover:'Choosing a cover',story:'Planning Stories',replies:'Writing replies'});
+
+/* --- prompts --- */
+const coverPrompt=(p,labels)=>`${studioCtx(p,labels)}
+
+TASK: cover picker
+Choose the best cover for this post. Candidates are the attached images: photos, or frames from video clips (the label gives the time). The cover shows in the profile grid as a centred 3:4 crop, and as the Reel cover.
+Give: "pick" (the best candidate: "slide" 1-based, "frameAt" in seconds if that slide is a clip, otherwise null, and "why" in one sentence); up to 2 "alternates" in the same shape; "coverText" of at most 4 words, or "" if the image is stronger without text; "textPosition" top, middle or bottom, chosen so text stays clear of the subject and inside the 3:4 grid crop; and "gridCheck", one sentence on whether the subject survives the 3:4 crop and what to change if not.
+${STUDIO_RULES}
+Reply with only this JSON:
+{"pick":{"slide":1,"frameAt":null,"why":""},"alternates":[{"slide":2,"frameAt":null,"why":""}],"coverText":"","textPosition":"bottom","gridCheck":""}`;
+const storyPrompt2=(p,labels)=>`${studioCtx(p,labels)}
+
+TASK: story pack
+Plan 3 Instagram Story frames to promote this post when it goes live, to earn sends and replies without being pushy. Frame 1 teases, frame 2 adds a behind-the-shot detail, frame 3 points to the post.
+For each frame: "slide" (which attached slide it uses, 1-based), "text" (on-frame text, at most 8 words), one "sticker" (type poll, question, quiz, slider or none, with a "prompt" and, for poll or quiz, 2 or 3 "options"), and a "note" on what to do (for example add the post sticker). Add "when": when to post the Stories relative to the post.
+${isProduct()?'This is a brand account: teach, do not sell, and add no link stickers.':''}
+${STUDIO_RULES}
+Reply with only this JSON:
+{"when":"","frames":[{"slide":1,"text":"","sticker":{"type":"poll","prompt":"","options":["",""]},"note":""}]}`;
+const cullPrompt=(p,n,labels)=>`You are a photo editor helping a photographer choose which shots to post. Account niche: ${S.settings.niche||'photography'}. Their notes: ${p.notes||'(none)'}.
+${n} images are attached from one batch, numbered 1 to ${n} in this batch.
+${labels.join('\n')||'(no labels)'}
+
+TASK: photo cull
+Rate every image on sharpness and focus, exposure and light, composition, subject and moment. Note near-duplicates: when two images are nearly the same, set "dupeOf" on the weaker one to the number of the better one.
+"score" is 1 to 10 for how worth posting it is. "verdict" is keep (strong), maybe, or cut (technical flaw, weak, or a worse duplicate). "why" is one short plain sentence a working photographer would respect: no flattery, and name the specific flaw when you cut.
+Reply with only this JSON:
+{"items":[{"slide":1,"score":7,"verdict":"keep","why":"","dupeOf":null}]}`;
+const repliesPrompt=(p,labels,lines)=>`${studioCtx(p,labels)}
+
+TASK: reply to comments
+People left these comments on the post, one per line, numbered. Write a reply to each in the account's voice, warm and specific, at most 200 characters, at most 1 emoji, no hashtags. Where it comes naturally, end with a short question that continues the conversation. Never invent facts about the photo, quote prices or promise anything.
+If a comment is spam, abusive, a bot or a bare emoji, set "skip" to true and give a short "why" instead of a reply.
+COMMENTS
+${lines.map((c,i)=>`${i+1}. ${c.slice(0,400)}`).join('\n')}
+Reply with only this JSON:
+{"replies":[{"n":1,"reply":"","skip":false,"why":""}]}`;
+
+/* --- appliers --- */
+function applyCover(p,r){
+  const n=p.images.length;
+  const cand=x=>{ if(!x||typeof x!=='object') return null; const s=Math.round(+x.slide); if(!(s>=1&&s<=n)) return null; const f=x.frameAt==null||x.frameAt===''?null:+x.frameAt; return {slide:s,frameAt:(f!=null&&!isNaN(f))?+f.toFixed(1):null,why:String(x.why||'').slice(0,200)} };
+  const pick=cand(r.pick); if(!pick) throw {code:'invalid_json'};
+  p.cover={pick,alternates:(Array.isArray(r.alternates)?r.alternates:[]).map(cand).filter(Boolean).filter(a=>!(a.slide===pick.slide&&a.frameAt===pick.frameAt)).slice(0,2),coverText:String(r.coverText||'').trim().slice(0,40),textPosition:['top','middle','bottom'].includes(r.textPosition)?r.textPosition:'bottom',gridCheck:String(r.gridCheck||'').slice(0,240)};
+}
+function applyStoryPack(p,r){
+  const n=p.images.length, st=['poll','question','quiz','slider','none'];
+  const frames=(Array.isArray(r.frames)?r.frames:[]).slice(0,4).map(f=>{ if(!f||typeof f!=='object') return null; const s=Math.round(+f.slide)||1, k=(f.sticker&&typeof f.sticker==='object')?f.sticker:{};
+    return {slide:clamp(s,1,n),text:String(f.text||'').slice(0,80),sticker:{type:st.includes(k.type)?k.type:'none',prompt:String(k.prompt||'').slice(0,100),options:(Array.isArray(k.options)?k.options:[]).map(o=>String(o).slice(0,30)).filter(Boolean).slice(0,3)},note:String(f.note||'').slice(0,160)} }).filter(Boolean);
+  if(!frames.length) throw {code:'invalid_json'};
+  p.storyPack={when:String(r.when||'').slice(0,160),frames};
+}
+
+/* --- cull helpers --- */
+function cullPicks(p,N){
+  const items=(p.cull&&p.cull.items)||[], picked=new Set();
+  const order=[...items].sort((a,b)=>b.score-a.score||a.slide-b.slide);
+  const pass=allowCut=>{ for(const x of order){ if(picked.size>=N) return; if(picked.has(x.slide)) continue; if(x.verdict==='cut'&&!allowCut) continue; if(x.dupeOf&&picked.has(x.dupeOf)) continue; picked.add(x.slide) } };
+  pass(false); pass(true); return picked;
+}
+// newOrder: old 0-based indexes in their new order; anything left out is removed
+function reindexSlides(p,newOrder){
+  const map=new Map(newOrder.map((o,i)=>[o+1,i+1])), oldIm=p.images, oldAlt=p.alt||[];
+  p.images=newOrder.map(o=>oldIm[o]); p.alt=newOrder.map(o=>oldAlt[o]||'');
+  if(p.cull){ p.cull.items=p.cull.items.filter(x=>map.has(x.slide)).map(x=>({...x,slide:map.get(x.slide),dupeOf:x.dupeOf&&map.has(x.dupeOf)?map.get(x.dupeOf):null})); p.cull.keepN=clamp(p.cull.keepN||1,1,Math.max(1,p.images.length)); if(!p.cull.items.length) p.cull=null }
+  p.carousel=null; p.storyboard=null; p.cover=null;
+  (p.hookPack||[]).forEach(h=>{ h.slide=map.get(h.slide)||1 });
+  if(p.reelBuild) p.reelBuild.order=p.images.map((_,i)=>i+1);
+  if(p.format==='reel'&&!p.images.some(x=>x.exif&&x.exif.video)) p.format='photo';
+  autoFormat(p); S.selImg=0;
+}
+async function runCull(){
+  const p=D(); if(!S.sample||S.studioBusy||p.images.length<3) return;
+  S.studioBusy='cull'; S.studioCtl=new AbortController(); repaintStudio();
+  try{
+    const lim=await S.sample.limits().catch(()=>null), bs=Math.max(2,Math.min((lim&&lim.images&&lim.images.maxCount)||6,12)), n=p.images.length, items=[];
+    for(let a=0;a<n;a+=bs){
+      const sub={images:p.images.slice(a,a+bs)};
+      const {blobs,labels}=await aiImages(sub);
+      const r=await S.sample.json(cullPrompt(p,sub.images.length,labels)+(blobs?'':'\n(Images could not be attached.)'),{images:blobs,signal:S.studioCtl.signal,cache:false,...(S.web?{kind:'cull'}:{})});
+      for(const x of (r&&Array.isArray(r.items)?r.items:[])){
+        const i=Math.round(+(x&&x.slide)); if(!(i>=1&&i<=sub.images.length)) continue; const d=Math.round(+x.dupeOf);
+        items.push({slide:a+i,score:clamp(Math.round(+x.score)||0,0,10),verdict:['keep','maybe','cut'].includes(x.verdict)?x.verdict:'maybe',why:String(x.why||'').slice(0,160),dupeOf:(d>=1&&d<=sub.images.length&&d!==i)?a+d:null});
+      }
+    }
+    if(!items.length) throw {code:'invalid_json'};
+    const by=new Map(); items.forEach(x=>by.set(x.slide,x));
+    const list=[...by.values()].sort((x,y)=>x.slide-y.slide);
+    p.cull={at:Date.now(),items:list,keepN:clamp(list.filter(x=>x.verdict==='keep').length||Math.min(5,n),1,Math.min(10,n))};
+    savePost(p); toast('Rated');
+  }catch(e){
+    const m=aiErrText(e); if(m!=='') toast(m||'Something went wrong. Try again.');
+    if(e&&STUDIO_ERR_OFF.includes(e.code)) S.sample=null;
+  }
+  S.studioBusy=null; S.studioCtl=null; repaintStudio();
+}
+async function applyClipCover(p,im,t){
+  const vid=S.videos[im.k]; if(!vid){ toast('Open the clip again in this session to grab that frame.'); return }
+  try{ const r=await grabVideoFrame(vid,t); const st=await storeImage(r.canvas,4096); Object.assign(im,{src:st.src,assetId:st.assetId||null,w:st.w,h:st.h}); savePost(p); renderEditor($('#main')); toast('Cover updated') }
+  catch(_){ toast('Could not grab that frame') }
+}
+async function drawCoverPreview(){
+  const c=$('#covPrev'), p=D(); if(!c||!p.cover) return;
+  const pk=p.cover.pick, im=p.images[pk.slide-1]; if(!im) return;
+  let src=im.src; if(pk.frameAt!=null&&im.frames&&im.frames.length) src=im.frames.reduce((a,f)=>Math.abs(f.t-pk.frameAt)<Math.abs(a.t-pk.frameAt)?f:a).src;
+  const W=c.width,H=c.height,x=c.getContext('2d');
+  try{
+    const img=await getImg(src), d=srcDims(img); x.fillStyle='#000'; x.fillRect(0,0,W,H); coverDraw(x,img,{w:d.w,h:d.h,fx:im.fx??.5,fy:im.fy??.5},W,H);
+    const t=(p.cover.coverText||'').trim(); if(!t) return;
+    const fs=Math.round(W*.115); x.font=`800 ${fs}px Outfit, system-ui, sans-serif`; x.textAlign='center'; x.textBaseline='middle'; x.lineJoin='round';
+    const words=t.split(/\s+/), lines=[]; let cur='';
+    for(const w of words){ const tt=cur?cur+' '+w:w; if(cur&&x.measureText(tt).width>W*.84){ lines.push(cur); cur=w } else cur=tt } if(cur) lines.push(cur);
+    const cy=p.cover.textPosition==='top'?H*.2:p.cover.textPosition==='middle'?H*.5:H*.8, lh=fs*1.15, y0=cy-(lines.length-1)*lh/2;
+    lines.forEach((l,i)=>{ x.lineWidth=fs*.16; x.strokeStyle='rgba(0,0,0,.6)'; x.strokeText(l,W/2,y0+i*lh); x.fillStyle='#fff'; x.fillText(l,W/2,y0+i*lh) });
+  }catch(_){}
+}
+function runReplies(){
+  const lines=(S.replyText||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,25);
+  if(!lines.length){ toast('Paste at least one comment.'); return }
+  studioRun('replies',(p,l)=>repliesPrompt(p,l,lines),(p,r)=>{
+    const a=Array.isArray(r.replies)?r.replies:[];
+    const out=lines.map((c,i)=>{ const x=a.find(y=>Math.round(+(y&&y.n))===i+1)||{}, rep=String(x.reply||'').slice(0,300); return {comment:c,reply:rep,skip:!!x.skip||!rep,why:String(x.why||'').slice(0,120)||(rep?'':'No reply drafted')} });
+    if(!out.some(o=>o.reply)&&!out.some(o=>o.skip&&o.why!=='No reply drafted')) throw {code:'invalid_json'};
+    S.replyOut=out;
+  },{noImages:true});
+}
+
+/* --- editor card hooks (called from paintStudio) --- */
+function studioExtraButtons(p,busy,has){
+  return `${p.images.length>=3?`<button class="btn sm" data-xq="cull" ${busy?'disabled':''}>Photo cull</button>`:''}<button class="btn sm" data-xq="cover" ${busy||!has?'disabled':''}>Cover picker</button><button class="btn sm" data-xq="story" ${busy||!has?'disabled':''}>Story pack</button>`;
+}
+function studioExtraSections(p,busy){
+  let h='';
+  if(p.cull&&p.cull.items.length){
+    const n=p.images.length, N=clamp(p.cull.keepN||1,1,n), picks=cullPicks(p,N), rows=[...p.cull.items].sort((a,b)=>b.score-a.score||a.slide-b.slide);
+    h+=`<div class="stack" style="gap:6px"><h3>Photo cull · ${rows.length} of ${n} rated</h3>
+      <div class="row wrap"><label class="small row" style="gap:6px">Keep best <input type="number" id="cullN" data-xin="cullN" min="1" max="${n}" value="${N}" style="width:64px"></label>
+        <button class="btn sm" data-xq="cullfirst">Put picks first</button><button class="btn sm ${S.cullArm?'primary':'ghost'}" data-xq="cullkeep">${S.cullArm?`Tap again to remove ${n-picks.size}`:'Keep only picks'}</button></div>
+      ${rows.map(x=>{ const im=p.images[x.slide-1]; if(!im) return ''; const pk=picks.has(x.slide);
+        return `<div class="nrow"><img src="${esc(im.src)}" alt="Slide ${x.slide}"><div class="small"><strong>Slide ${x.slide}</strong> <span class="mono muted">${x.score}/10</span> <span class="pill ${pk?'posted':''}">${pk?'pick':esc(x.verdict)}</span>${x.dupeOf?` <span class="muted">near-duplicate of ${x.dupeOf}</span>`:''}<br><span class="muted">${esc(x.why)}</span></div></div>`; }).join('')}
+      <span class="muted small">A second opinion, not a verdict. “Put picks first” only reorders; “Keep only picks” removes the rest from this post (your files are untouched).</span></div>`;
+  }
+  if(p.cover&&p.images[p.cover.pick.slide-1]){
+    const cands=[p.cover.pick,...p.cover.alternates];
+    h+=`<div class="stack" style="gap:6px"><h3>Cover picker</h3>
+      <div class="row" style="align-items:flex-start;gap:12px"><canvas id="covPrev" width="270" height="360" style="width:135px;height:180px;border-radius:6px;background:#000"></canvas>
+        <div class="stack" style="gap:6px;flex:1;min-width:0"><label class="f" for="covTxt">Cover text <span class="hint">At most 4 words. Empty is fine.</span><input type="text" id="covTxt" data-xin="covTxt" value="${esc(p.cover.coverText)}" maxlength="40"></label>
+        ${p.cover.gridCheck?`<div class="small muted">${esc(p.cover.gridCheck)}</div>`:''}<div class="small muted">Preview shows the profile-grid 3:4 crop, text position: ${esc(p.cover.textPosition)}.</div></div></div>
+      ${cands.map((c,i)=>{ const im=p.images[c.slide-1], clip=c.frameAt!=null; const can=clip?!!S.videos[im.k]:c.slide!==1;
+        return `<div class="small"><strong>${i===0?'Best':'Alternate'}:</strong> slide ${c.slide}${clip?` at ${c.frameAt}s`:''} <span class="muted">${esc(c.why)}</span> ${can?`<button class="btn sm" data-xq="${clip?'coverclip':'coverfirst'}" data-i="${i}">${clip?'Use this frame':'Make it slide 1'}</button>`:clip?`<span class="muted">(scrub to ${c.frameAt}s in the focus card)</span>`:''}</div>`; }).join('')}</div>`;
+    setTimeout(drawCoverPreview,0);
+  }
+  if(p.storyPack){
+    const sp=p.storyPack;
+    h+=`<div class="stack" style="gap:6px"><h3>Story pack</h3>${sp.when?`<div class="small"><strong>When:</strong> ${esc(sp.when)}</div>`:''}
+      ${sp.frames.map((f,i)=>{ const im=p.images[f.slide-1]; return `<div class="nrow">${im?`<img src="${esc(im.src)}" alt="Slide ${f.slide}">`:'<span></span>'}<div class="small"><strong>Frame ${i+1}</strong> <span class="muted">slide ${f.slide}</span>${f.text?`<br>Text: “${esc(f.text)}”`:''}${f.sticker.type!=='none'?`<br>Sticker: ${esc(f.sticker.type)}${f.sticker.prompt?` · “${esc(f.sticker.prompt)}”`:''}${f.sticker.options.length?` · ${f.sticker.options.map(esc).join(' / ')}`:''}`:''}${f.note?`<br><span class="muted">${esc(f.note)}</span>`:''}</div></div>`; }).join('')}
+      <div class="row"><button class="btn sm" data-xq="storycopy">Copy story plan</button></div></div>`;
+  }
+  setTimeout(()=>{ const d=$('#rpBox'); if(d) d.ontoggle=()=>{ S.replyOpen=d.open } },0);
+  if(S.sample){
+    h+=`<details id="rpBox" ${S.replyOpen?'open':''}><summary>Reply to comments</summary><div class="stack" style="margin-top:8px">
+      <label class="f" for="rpIn">Paste the comments, one per line <span class="hint">Drafts replies in your voice. Comments are not saved; they clear when you close the app.</span><textarea id="rpIn" rows="4" data-xin="rp">${esc(S.replyText||'')}</textarea></label>
+      <div class="row"><button class="btn sm" data-xq="rprun" ${busy?'disabled':''}>Draft replies</button></div>${S.studioBusy==='replies'?studioSpin('replies'):''}
+      ${(S.replyOut||[]).map((r,i)=>`<div class="card stack" style="gap:4px;background:var(--bg)"><div class="small muted">“${esc(r.comment)}”</div>${r.skip?`<div class="small">Skip: ${esc(r.why)}</div>`:`<div class="small">${esc(r.reply)}</div><div class="row"><button class="btn sm" data-xq="rpcopy" data-i="${i}">Copy reply</button></div>`}</div>`).join('')}</div></details>`;
+  }
+  return h;
+}
+function studioExtraClick(t,p){
+  const k=t.dataset.xq; if(!k) return false; const i=+t.dataset.i;
+  if(k==='cull') runCull();
+  else if(k==='cover') studioRun('cover',coverPrompt,applyCover);
+  else if(k==='story') studioRun('story',storyPrompt2,applyStoryPack);
+  else if(k==='cullfirst'&&p.cull){
+    const picks=cullPicks(p,p.cull.keepN), idx=p.images.map((_,j)=>j), first=idx.filter(j=>picks.has(j+1));
+    reindexSlides(p,[...first,...idx.filter(j=>!picks.has(j+1))]); savePost(p); renderEditor($('#main')); toast('Picks moved to the front');
+  }
+  else if(k==='cullkeep'&&p.cull){
+    if(!S.cullArm){ S.cullArm=true; clearTimeout(S._ca); S._ca=setTimeout(()=>{S.cullArm=false;paintStudio()},4000); paintStudio(); return true }
+    clearTimeout(S._ca); S.cullArm=false;
+    const picks=cullPicks(p,p.cull.keepN), keep=p.images.map((_,j)=>j).filter(j=>picks.has(j+1)); if(!keep.length) return true;
+    reindexSlides(p,keep); savePost(p); renderEditor($('#main')); toast('Kept the best '+keep.length);
+  }
+  else if(k==='coverfirst'&&p.cover){
+    const c=[p.cover.pick,...p.cover.alternates][i]; if(!c) return true; const idx=p.images.map((_,j)=>j);
+    reindexSlides(p,[c.slide-1,...idx.filter(j=>j!==c.slide-1)]); savePost(p); renderEditor($('#main')); toast('Moved to slide 1');
+  }
+  else if(k==='coverclip'&&p.cover){ const c=[p.cover.pick,...p.cover.alternates][i]; if(c) applyClipCover(p,p.images[c.slide-1],c.frameAt) }
+  else if(k==='storycopy'&&p.storyPack){
+    const sp=p.storyPack, txt=[sp.when?'When: '+sp.when:'',...sp.frames.map((f,j)=>`Frame ${j+1} (slide ${f.slide}): ${f.text||'(no text)'}${f.sticker.type!=='none'?` | ${f.sticker.type} sticker: ${f.sticker.prompt}${f.sticker.options.length?' ('+f.sticker.options.join(' / ')+')':''}`:''}${f.note?' | '+f.note:''}`)].filter(Boolean).join('\n');
+    navigator.clipboard.writeText(txt).then(()=>toast('Story plan copied'),()=>toast('Could not copy. Long-press the text instead.'));
+  }
+  else if(k==='rprun') runReplies();
+  else if(k==='rpcopy'){ const r=(S.replyOut||[])[i]; if(r) navigator.clipboard.writeText(r.reply).then(()=>toast('Reply copied'),()=>toast('Could not copy. Long-press the text instead.')) }
+  return true;
+}
+function studioExtraInput(e,p){
+  const k=e.target.dataset&&e.target.dataset.xin; if(!k) return false;
+  if(k==='rp') S.replyText=e.target.value;
+  else if(k==='covTxt'&&p.cover){ p.cover.coverText=e.target.value.slice(0,40); touch(); clearTimeout(S._cv); S._cv=setTimeout(drawCoverPreview,120) }
+  else if(k==='cullN'&&p.cull){ p.cull.keepN=clamp(Math.round(+e.target.value)||1,1,p.images.length); clearTimeout(S._cn); S._cn=setTimeout(()=>{ touch(); paintStudio(); const el=$('#cullN'); if(el) el.focus(); },500) }
+  return true;
+}
+/* --- hook style by results --- */
+function hookStyleBlock(logged){
+  const g={}; for(const {p,r} of logged){ if(p.hookStyle) (g[p.hookStyle]=g[p.hookStyle]||[]).push(r) }
+  const avg=(a,k)=>{ const v=a.map(x=>x[k]).filter(x=>x!=null&&!isNaN(x)); return v.length?v.reduce((s,x)=>s+x,0)/v.length:null };
+  const rows=Object.entries(g).map(([k,a])=>({k,n:a.length,sends:avg(a,'sends'),saves:avg(a,'saves'),likes:avg(a,'likes')})).sort((x,y)=>(y.sends??-1)-(x.sends??-1));
+  if(!rows.length) return '';
+  const name=k=>(HOOK_STYLES.find(h=>h[0]===k)||['',k])[1];
+  return `<div class="stack" style="gap:6px;margin-top:6px"><h3>By hook style</h3><div class="scroll-x"><table class="rtable"><thead><tr><th>Style</th><th>Posts</th><th>Sends</th><th>Saves</th><th>Likes</th></tr></thead><tbody>${rows.map(x=>`<tr><td style="font-family:var(--body)">${esc(name(x.k))}</td><td>${x.n}</td><td>${fmtPc(x.sends)}</td><td>${fmtPc(x.saves)}</td><td>${fmtPc(x.likes)}</td></tr>`).join('')}</tbody></table></div><p class="muted small" style="margin:0">Averages per account reached. Under 3 posts in a style is a hint, not a result. Set the style on each post under the caption.</p></div>`;
 }
 
 function templateDraft(){
@@ -2028,7 +2250,7 @@ function resultsSection(all){
     ${logged.length?`<div class="scroll-x"><table class="rtable"><thead><tr><th>Post</th><th>Reach</th><th>Sends</th><th>Saves</th><th>Likes</th><th>Follows</th><th>Watch</th><th></th></tr></thead><tbody>
       ${logged.map((x,i)=>`<tr class="${i<3&&logged.length>=4?'top':''}"><td><div class="pc"><img data-th="${x.p.id}" alt=""><span>${fmtName(x.p)}<br><span class="muted">${new Date(x.p.postedAt).toLocaleDateString('en',{day:'numeric',month:'short'})}</span></span></div></td><td>${x.r.base.toLocaleString('en-IN')}</td><td>${fmtPc(x.r.sends)}</td><td>${fmtPc(x.r.saves)}</td><td>${fmtPc(x.r.likes)}</td><td>${fmtPc(x.r.follows)}</td><td>${x.r.watch!=null?x.r.watch+'s':'–'}</td><td><button class="btn sm ghost" data-rlog="${x.p.id}">Edit</button></td></tr>
       ${S.openResult===x.p.id?`<tr><td colspan="8" style="text-align:left;font-family:var(--body)">${resultsForm(x.p)}</td></tr>`:''}`).join('')}
-    </tbody></table></div><p class="muted small" style="margin:0">Rates are per account reached, sorted by sends then saves. Green rows are your top three.</p>`:`<p class="muted small" style="margin:0">After you mark posts as posted, they show up here for their numbers two days later.</p>`}
+    </tbody></table></div><p class="muted small" style="margin:0">Rates are per account reached, sorted by sends then saves. Green rows are your top three.</p>${hookStyleBlock(logged)}`:`<p class="muted small" style="margin:0">After you mark posts as posted, they show up here for their numbers two days later.</p>`}
     ${L&&L.patterns?`<div class="stack" style="gap:8px;margin-top:4px"><h3>What ${AI} sees in your numbers <span class="mono" style="text-transform:none;letter-spacing:0">· ${L.n} posts · ${new Date(L.at).toLocaleDateString('en',{day:'numeric',month:'short'})}</span></h3>
       ${L.headline?`<div class="tip">${esc(L.headline)}</div>`:''}
       ${L.patterns.map(x=>`<div class="small"><strong>${esc(x.finding)}</strong>${x.evidence?` <span class="muted">${esc(x.evidence)}</span>`:''}<br>→ ${esc(x.action)}</div>`).join('')}
@@ -2043,7 +2265,7 @@ async function runLearnings(m){
   const rows=wsPosts().filter(p=>p.status==='posted'&&!p.imported&&p.results&&rates(p).base).sort((a,b)=>a.postedAt-b.postedAt);
   S.learnBusy=true; renderPlan(m);
   const line=p=>{const r=rates(p), d=new Date(p.postedAt), R=p.results;
-    return `${d.toISOString().slice(0,10)} ${DAYS[d.getDay()]} ${pad2(d.getHours())}:00 | ${p.format}${p.format==='reel'&&p.reelBuild?'/'+p.reelBuild.template:''}${p.format==='carousel'?'/'+p.images.length+' slides':''} | ${slideRatio(p)} | hook: "${(p.caption||'').split('\n')[0].slice(0,90)}" | tags: ${p.tags.join(' ')} | reach ${r.base} | views ${R.views||'?'} | watch ${r.watch??'?'}s | likes ${fmtPc(r.likes)} | comments ${R.comments??'?'} | saves ${fmtPc(r.saves)} | sends ${fmtPc(r.sends)} | follows ${R.follows??'?'}`};
+    return `${d.toISOString().slice(0,10)} ${DAYS[d.getDay()]} ${pad2(d.getHours())}:00 | ${p.format}${p.format==='reel'&&p.reelBuild?'/'+p.reelBuild.template:''}${p.format==='carousel'?'/'+p.images.length+' slides':''} | ${slideRatio(p)} | hook: "${(p.caption||'').split('\n')[0].slice(0,90)}"${p.hookStyle?' (style: '+p.hookStyle+')':''} | tags: ${p.tags.join(' ')} | reach ${r.base} | views ${R.views||'?'} | watch ${r.watch??'?'}s | likes ${fmtPc(r.likes)} | comments ${R.comments??'?'} | saves ${fmtPc(r.saves)} | sends ${fmtPc(r.sends)} | follows ${R.follows??'?'}`};
   const prompt=`You analyse Instagram results for a personal photography account to find what works for this specific account. Use only the data below. Rates are per account reached. Compare the best posts with the weakest and look at format, reel style, hook style, subject, hashtags, day and hour. With fewer than 8 posts, say the patterns are tentative. Do not invent numbers.
 
 ACCOUNT: niche ${S.settings.niche||'photography'}; city ${S.settings.city||'not given'}; followers ${S.settings.followers||'unknown'}.
