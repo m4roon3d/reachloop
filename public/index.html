@@ -247,6 +247,9 @@ details summary{cursor:pointer;font-weight:600;font-size:14px}
 .nrow img{width:38px;height:50px;object-fit:cover;border-radius:4px}
 .sbshot{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .sbshot img{width:44px;height:58px;object-fit:cover;border-radius:5px}
+.rtitem{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}
+.rtitem.done strong{text-decoration:line-through;color:var(--muted)}
+.late{color:var(--accent)}
 .ovsel{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:3px 6px;font-size:13px}
 </style>
 </head>
@@ -837,6 +840,7 @@ function renderEditor(m){
         <p class="muted small" id="saveHint"></p>
       </div>
       <div class="card stack" id="reachCard"></div>
+      <div class="card stack hide" id="routineCard"></div>
       <div class="card stack ${p.status==='posted'?'':'hide'}" id="resCard"></div>
       <div class="card stack">
         <h3>When</h3>
@@ -854,7 +858,7 @@ function renderEditor(m){
       </div>
     </div>
   </div>`;
-  bindEditor(); paintTextBox(); paintStrip(); paintFormat(); paintFocal(); paintSlides(); paintExif(); refreshAICard(); paintHooks(); paintTags(); paintAlt(); paintExtra(); paintStudio(); paintFinal(); paintCal(); paintChecks(); paintResCard(); paintLoc();
+  bindEditor(); paintTextBox(); paintStrip(); paintFormat(); paintFocal(); paintSlides(); paintExif(); refreshAICard(); paintHooks(); paintTags(); paintAlt(); paintExtra(); paintStudio(); paintFinal(); paintCal(); paintChecks(); paintResCard(); paintRoutine(); paintLoc();
 }
 function paintLoc(){
   const p=D(), b=$('#locHelp'); if(!b) return;
@@ -2101,6 +2105,177 @@ function hookStyleBlock(logged){
   return `<div class="stack" style="gap:6px;margin-top:6px"><h3>By hook style</h3><div class="scroll-x"><table class="rtable"><thead><tr><th>Style</th><th>Posts</th><th>Sends</th><th>Saves</th><th>Likes</th></tr></thead><tbody>${rows.map(x=>`<tr><td style="font-family:var(--body)">${esc(name(x.k))}</td><td>${x.n}</td><td>${fmtPc(x.sends)}</td><td>${fmtPc(x.saves)}</td><td>${fmtPc(x.likes)}</td></tr>`).join('')}</tbody></table></div><p class="muted small" style="margin:0">Averages per account reached. Under 3 posts in a style is a hint, not a result. Set the style on each post under the caption.</p></div>`;
 }
 
+/* ---------- planner: weekly review, series planner, posting-day routine ---------- */
+const firstLine=p=>(p.caption||p.notes||'Untitled').split('\n')[0].slice(0,90);
+const clock=ts=>{ const d=new Date(ts); return pad2(d.getHours())+':'+pad2(d.getMinutes()) };
+function startDraft(notes,series){
+  S.draft=newDraft(); S.draft.notes=String(notes||''); if(series) S.draft.series=String(series); S.selImg=0; go('create'); toast('Draft started. Add your photos.');
+}
+function planErr(e){
+  const m={cancelled:'',not_granted:`${AI} was not allowed for this page.`,rate_limited:`${AI} is busy or your usage limit was reached. Try again in a bit.`,invalid_json:'That came back garbled. Try again.'}[e&&e.code];
+  if(m!=='') toast(m||'Something went wrong. Try again.');
+  if(e&&STUDIO_ERR_OFF.includes(e.code)) S.sample=null;
+}
+
+/* --- weekly review --- */
+function weeklyPrompt(all){
+  const now=Date.now(), s=S.settings, goal=Math.max(1,+s.goal||4);
+  const stamp=ts=>{ const d=new Date(ts); return `${d.toISOString().slice(0,10)} ${DAYS[d.getDay()]} ${clock(ts)}` };
+  const week=all.filter(p=>p.status==='posted'&&!p.imported&&(p.postedAt||0)>=now-7*86400000).sort((a,b)=>a.postedAt-b.postedAt);
+  const queued=all.filter(p=>p.status!=='posted'&&p.scheduledAt&&p.scheduledAt>now-3600000).sort((a,b)=>a.scheduledAt-b.scheduledAt);
+  const drafts=all.filter(p=>p.status==='draft'&&!p.scheduledAt&&p.images&&p.images.length).sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,15);
+  const rl=p=>{ if(!p.results) return 'no numbers logged'; const r=rates(p); return r.base?`reach ${r.base}, sends ${fmtPc(r.sends)}, saves ${fmtPc(r.saves)}, likes ${fmtPc(r.likes)}`:'no numbers logged' };
+  const slots=[]; for(let d=0;d<7;d++){ const day=new Date(); day.setHours(0,0,0,0); day.setDate(day.getDate()+d); slots.push(`${DAYS[day.getDay()]}: ${((s.slots[day.getDay()]||[]).slice().sort().join(', '))||'none set'}`) }
+  return `You plan the coming week for a personal ${isProduct()?'brand':'photography'} Instagram account. Use only the data below and do not invent numbers.${productBlock()}
+
+ACCOUNT: niche ${s.niche||'photography'} · city ${s.city||'not given'} · voice ${s.voice} · goal ${goal} posts a week
+TODAY: ${stamp(now)}
+
+POSTED IN THE LAST 7 DAYS (${week.length}):
+${week.map(p=>`- ${stamp(p.postedAt)} | ${p.format}${p.hookStyle?' | hook style '+p.hookStyle:''} | "${firstLine(p)}" | ${rl(p)}`).join('\n')||'(none)'}
+
+ALREADY SCHEDULED (${queued.length}):
+${queued.map(p=>`- ${stamp(p.scheduledAt)} | ${p.format} | "${firstLine(p)}"`).join('\n')||'(none)'}
+
+UNSCHEDULED DRAFTS WITH PHOTOS, ready to use (id | format | slides | opening line | notes):
+${drafts.map(p=>`- ${p.id} | ${p.format} | ${p.images.length} | "${firstLine(p)}" | ${(p.notes||'').slice(0,80)||'no notes'}`).join('\n')||'(none)'}
+
+BEST TIMES, NEXT 7 DAYS
+${slots.join('\n')}
+
+WHAT HAS WORKED SO FAR: ${learningsText()||'no data yet'}
+
+TASK: weekly review
+"headline": one sentence on how the week went.
+"wins": up to 3 things that worked, taken from the data. "misses": up to 3 gaps (a missed goal, a long gap, the same format repeated, no numbers logged).
+"plan": the posts for the next 7 days, enough to reach the weekly goal when the already scheduled posts are counted (do not repeat those). Use unscheduled drafts first and set "draftId" to the draft's id; only when no draft fits, propose a new idea with "draftId": null. Each item has "day" (Mon to Sun), "slot" (one of that day's best times, or ""), "idea" (one line on the post) and "why" (one line).
+"focus": the one thing to do differently this week.
+Reply with only this JSON:
+{"headline":"","wins":[""],"misses":[""],"plan":[{"day":"Mon","slot":"18:30","draftId":null,"idea":"","why":""}],"focus":""}`;
+}
+async function runWeekly(m){
+  if(!S.sample||S.planBusy) return; S.planBusy='weekly'; renderPlan(m);
+  try{
+    const r=await S.sample.json(weeklyPrompt(wsPosts()),{cache:false,...(S.web?{kind:'weekly'}:{})});
+    if(!r||typeof r!=='object') throw {code:'invalid_json'};
+    const list=a=>(Array.isArray(a)?a:[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,3).map(x=>x.slice(0,200));
+    const plan=(Array.isArray(r.plan)?r.plan:[]).filter(x=>x&&typeof x==='object'&&x.idea).slice(0,8).map(x=>{ const d=S.posts.get(String(x.draftId||'')); const ok=d&&(d.ws||'main')===S.wsId&&d.status==='draft'&&!d.scheduledAt&&d.images&&d.images.length;
+      return {day:String(x.day||'').slice(0,10),slot:/^([01]?\d|2[0-3]):[0-5]\d$/.test(String(x.slot||''))?String(x.slot):'',draftId:ok?d.id:null,idea:String(x.idea).slice(0,200),why:String(x.why||'').slice(0,200)} });
+    if(!plan.length&&!r.headline) throw {code:'invalid_json'};
+    S.settings.weekly={at:Date.now(),headline:String(r.headline||'').slice(0,240),wins:list(r.wins),misses:list(r.misses),plan,focus:String(r.focus||'').slice(0,240)};
+    saveSettings(); toast('Week reviewed');
+  }catch(e){ planErr(e) }
+  S.planBusy=null; if(S.view==='plan') renderPlan(m);
+}
+
+/* --- series planner --- */
+function seriesCandidates(all){ return all.filter(p=>(p.caption||p.notes)).sort((a,b)=>(b.postedAt||b.updatedAt||0)-(a.postedAt||a.updatedAt||0)).slice(0,60) }
+function seriesPrompt(cands){
+  const s=S.settings;
+  return `You look at a personal ${isProduct()?'brand':'photography'} Instagram account's posts and find recurring themes that could become named series, so followers know what to expect. Use only the data below.${productBlock()}
+
+ACCOUNT: niche ${s.niche||'photography'} · city ${s.city||'not given'}
+POSTS (id | date | status | format | opening line | hashtags | location | notes):
+${cands.map(p=>`${p.id} | ${new Date(p.postedAt||p.updatedAt||Date.now()).toISOString().slice(0,10)} | ${p.status} | ${p.format} | "${firstLine(p)}" | ${(p.tags||[]).join(' ')||'-'} | ${p.location||'-'} | ${(p.notes||'').slice(0,80)||'-'}`).join('\n')}
+
+TASK: series planner
+Group the posts into 2 to 5 series. A series is a repeatable idea (a subject, a place, a time of day, a technique, a format), not a one-off. A post may belong to one series only; leave posts that fit nowhere out. Each series needs at least 2 posts.
+For each: "name" (short, at most 4 words, memorable, no hashtags), "idea" (one line on what ties the posts and why it is repeatable), "postIds" (ids from the list), "strength" ("strong" or "emerging"), "cadence" (a realistic rhythm, for example every 2 weeks) and "nextIdeas" (exactly 3 concrete next posts that fit the series, each one line and doable by someone with this account's material).
+Also "ungrouped": one line on what the loose posts have in common, if anything.
+Reply with only this JSON:
+{"series":[{"name":"","idea":"","postIds":["id"],"strength":"emerging","cadence":"","nextIdeas":["","",""]}],"ungrouped":""}`;
+}
+async function runSeries(m){
+  if(!S.sample||S.planBusy) return; const cands=seriesCandidates(wsPosts());
+  if(cands.length<6){ toast('Add a few more posts with captions first (at least 6).'); return }
+  S.planBusy='series'; renderPlan(m);
+  try{
+    const r=await S.sample.json(seriesPrompt(cands),{cache:false,...(S.web?{kind:'series'}:{})});
+    const ids=new Set(cands.map(p=>p.id)), used=new Set();
+    const items=(r&&Array.isArray(r.series)?r.series:[]).filter(x=>x&&x.name).slice(0,5).map(x=>{
+      const postIds=(Array.isArray(x.postIds)?x.postIds:[]).map(String).filter(id=>ids.has(id)&&!used.has(id)); postIds.forEach(id=>used.add(id));
+      return {name:String(x.name).slice(0,40),idea:String(x.idea||'').slice(0,200),postIds,strength:x.strength==='strong'?'strong':'emerging',cadence:String(x.cadence||'').slice(0,60),nextIdeas:(Array.isArray(x.nextIdeas)?x.nextIdeas:[]).filter(t=>typeof t==='string'&&t.trim()).slice(0,3).map(t=>t.slice(0,200))};
+    }).filter(x=>x.postIds.length>=2);
+    if(!items.length) throw {code:'invalid_json'};
+    S.settings.series={at:Date.now(),n:cands.length,items,ungrouped:String((r&&r.ungrouped)||'').slice(0,200)};
+    saveSettings(); toast('Series found');
+  }catch(e){ planErr(e) }
+  S.planBusy=null; if(S.view==='plan') renderPlan(m);
+}
+
+/* --- plan view sections --- */
+function plannerSection(all){
+  const w=S.settings.weekly, sr=S.settings.series, busy=!!S.planBusy;
+  const spin=k=>S.planBusy===k?`<div class="aiwait"><span class="spin"></span><span>${k==='weekly'?'Reviewing your week':'Looking for series'}…</span></div>`:'';
+  const off=`<p class="muted small" style="margin:0">${S.web?'This needs AI writing: add your passcode in Profile.':'This needs the page open inside Claude.'}</p>`;
+  const isDraft=id=>{ const d=S.posts.get(id); return d&&d.status==='draft'&&!d.scheduledAt };
+  const weekly=`<div class="card stack" style="margin-top:16px" id="weeklyCard">
+    <div class="row" style="justify-content:space-between"><h3>Weekly review</h3>${w?`<span class="mono muted">${fmtDT(w.at)}</span>`:''}</div>
+    ${S.sample?`<div class="row"><button class="btn ${w?'':'primary'} sm" data-pl="weekly" ${busy?'disabled':''}>${w?'Review again':'Review my week'}</button><span class="muted small">Looks at what you posted, your queue and your drafts, then suggests the next 7 days.</span></div>${spin('weekly')}`:off}
+    ${w?`${w.headline?`<div class="tip">${esc(w.headline)}</div>`:''}
+      ${w.wins.length?`<div class="small"><strong>Worked</strong><ul style="margin:4px 0 0;padding-left:20px">${w.wins.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+      ${w.misses.length?`<div class="small"><strong>Gaps</strong><ul style="margin:4px 0 0;padding-left:20px">${w.misses.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+      ${w.plan.length?`<div class="stack" style="gap:8px"><h3>Next 7 days</h3>${w.plan.map((x,i)=>{ const dr=x.draftId&&S.posts.get(x.draftId);
+        return `<div class="small"><strong>${esc(x.day)}${x.slot?' '+esc(x.slot):''}</strong> ${esc(x.idea)}${x.why?`<br><span class="muted">${esc(x.why)}</span>`:''}${dr?`<div class="row" style="margin-top:4px"><span class="muted">Draft: “${esc(firstLine(dr))}”</span>${isDraft(dr.id)?`<button class="btn sm primary" data-wk="sched" data-id="${esc(dr.id)}">Schedule it</button>`:''}<button class="btn sm" data-wk="open" data-id="${esc(dr.id)}">Open</button></div>`:`<div class="row" style="margin-top:4px"><button class="btn sm" data-wk="new" data-i="${i}">Start this post</button></div>`}</div>`; }).join('')}</div>`:''}
+      ${w.focus?`<div class="small"><strong>Focus:</strong> ${esc(w.focus)}</div>`:''}`:''}
+  </div>`;
+  const cands=seriesCandidates(all), allPosts=all;
+  const series=`<div class="card stack" style="margin-top:16px" id="seriesCard">
+    <div class="row" style="justify-content:space-between"><h3>Series</h3>${sr?`<span class="mono muted">${sr.n} posts · ${new Date(sr.at).toLocaleDateString('en',{day:'numeric',month:'short'})}</span>`:''}</div>
+    ${S.sample?`<div class="row"><button class="btn ${sr?'':'primary'} sm" data-pl="series" ${busy||cands.length<6?'disabled':''}>${sr?'Find again':'Find my series'}</button><span class="muted small">${cands.length<6?`Needs at least 6 posts with captions (you have ${cands.length}).`:'Groups your posts into repeatable themes and suggests the next post in each.'}</span></div>${spin('series')}`:off}
+    ${sr?sr.items.map((x,si)=>{ const ids=[...new Set([...x.postIds,...allPosts.filter(p=>p.series===x.name).map(p=>p.id)])].filter(id=>S.posts.has(id));
+      const rs=ids.map(id=>S.posts.get(id)).filter(p=>p.results&&rates(p).base).map(p=>rates(p)), sends=rs.filter(r=>r.sends!=null);
+      const avg=sends.length?sends.reduce((a,r)=>a+r.sends,0)/sends.length:null;
+      return `<div class="card stack" style="gap:6px;background:var(--bg)"><div class="row" style="justify-content:space-between"><strong>${esc(x.name)}</strong><span class="pill ${x.strength==='strong'?'posted':''}">${esc(x.strength)}</span></div>
+        <div class="small">${esc(x.idea)}</div>
+        <div class="ordchips">${ids.slice(0,8).map(id=>`<img data-th="${esc(id)}" alt="">`).join('')}</div>
+        <div class="small muted">${ids.length} posts${x.cadence?' · '+esc(x.cadence):''}${avg!=null?` · avg sends ${fmtPc(avg)} (${sends.length} logged)`:''}</div>
+        ${x.nextIdeas.length?`<div class="small"><strong>Next up</strong>${x.nextIdeas.map((t,j)=>`<div class="row" style="margin-top:4px;align-items:flex-start;flex-wrap:nowrap"><span style="flex:1">${esc(t)}</span><button class="btn sm" data-sr="new" data-i="${si}" data-j="${j}">Start</button></div>`).join('')}</div>`:''}</div>`; }).join('')+(sr.ungrouped?`<p class="muted small" style="margin:0">Loose posts: ${esc(sr.ungrouped)}</p>`:''):''}
+  </div>`;
+  return weekly+series;
+}
+function plannerClick(e,m){
+  const t=e.target.closest('[data-pl],[data-wk],[data-sr]'); if(!t) return false;
+  if(t.dataset.pl==='weekly') runWeekly(m);
+  else if(t.dataset.pl==='series') runSeries(m);
+  else if(t.dataset.wk==='open') openPost(t.dataset.id);
+  else if(t.dataset.wk==='sched'){ const p=S.posts.get(t.dataset.id); if(!p) return true; const at=nextFreeSlot(p.id); if(!at){ toast('No free slot. Add times under Your best times.'); return true } const q={...p,scheduledAt:at}; savePost(q); renderPlan(m); toast('Scheduled for '+fmtDT(at)) }
+  else if(t.dataset.wk==='new'){ const x=(S.settings.weekly&&S.settings.weekly.plan||[])[+t.dataset.i]; if(x) startDraft(x.idea) }
+  else if(t.dataset.sr==='new'){ const x=(S.settings.series&&S.settings.series.items||[])[+t.dataset.i]; if(x&&x.nextIdeas[+t.dataset.j]) startDraft(x.nextIdeas[+t.dataset.j],x.name) }
+  return true;
+}
+
+/* --- posting-day routine --- */
+function routineItems(p){
+  const reel=p.format==='reel';
+  return [
+    {k:'pin',min:0,t:'Pin your first comment',d:p.firstComment?'Copy it, post it, then pin it.':'Add a behind-the-shot detail or a question, then pin it.',act:p.firstComment?['copyfc','Copy comment']:null},
+    {k:'story',min:10,t:'Share it to your Story',d:'Add the post sticker. A poll or question sticker invites replies.',act:['story','Story pack']},
+    {k:'send',min:30,t:'Send it to 3 people',d:'Sends are one of the strongest reach signals. Pick people who would really like it.'},
+    {k:'reply',min:60,t:'Reply to every comment',d:'The first hour counts most. A question back keeps a thread going.',act:['replies','Reply helper']},
+    {k:'check',min:60,t:reel?'Check the first-hour reel numbers':'Check tags, alt text and location',d:reel?'Insights: plays and watch time so far. Note anything odd.':'Fix anything missing now; it still helps discovery.'},
+    {k:'log',min:2880,t:'Log your numbers',d:'Two days after posting, open Plan and enter reach, sends and saves under Results.'}
+  ];
+}
+function paintRoutine(){
+  clearInterval(S._rt); const b=$('#routineCard'); if(!b) return; const p=D(), now=Date.now();
+  const live=p.status==='posted'&&p.postedAt&&!p.imported&&now-p.postedAt<72*3600000;
+  b.classList.toggle('hide',!live); if(!live) return;
+  const done=(p.routine&&p.routine.done)||{}, items=routineItems(p), left=p.postedAt+3600000-now, n=items.filter(it=>done[it.k]).length;
+  b.innerHTML=`<div class="row" style="justify-content:space-between"><h3>After you post</h3><span class="mono muted">${left>0?`Hour one: ${Math.ceil(left/60000)} min left`:'Hour one is over'}</span></div>
+    ${items.map(it=>{ const due=p.postedAt+it.min*60000, late=!done[it.k]&&it.min>0&&it.min<=60&&now>due;
+      return `<div class="rtitem ${done[it.k]?'done':''}"><label class="row" style="gap:10px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" data-rt="${it.k}" ${done[it.k]?'checked':''} aria-label="${esc(it.t)}"><span><strong>${esc(it.t)}</strong> <span class="mono ${late?'late':'muted'}">${it.min===0?'now':it.min>=1440?'in 2 days':'by '+clock(due)}</span><br><span class="muted small">${esc(it.d)}</span></span></label>${it.act?`<button class="btn sm ghost" data-ra="${it.act[0]}">${it.act[1]}</button>`:''}</div>`; }).join('')}
+    <p class="muted small" style="margin:0">${n} of ${items.length} done</p>`;
+  b.onchange=e=>{ const k=e.target.dataset&&e.target.dataset.rt; if(!k) return; p.routine=p.routine||{done:{}}; p.routine.done[k]=e.target.checked; savePost(p); paintRoutine() };
+  b.onclick=e=>{
+    const a=e.target.closest('[data-ra]'); if(!a) return; const k=a.dataset.ra;
+    if(k==='copyfc') navigator.clipboard.writeText(p.firstComment||'').then(()=>toast('Comment copied'),()=>toast('Could not copy. Long-press the text instead.'));
+    else if(k==='story'){ const c=$('#studioCard'); if(c) c.scrollIntoView({behavior:'smooth',block:'start'}); toast('Tap Story pack') }
+    else if(k==='replies'){ S.replyOpen=true; paintStudio(); const d=$('#rpBox'); if(d) d.scrollIntoView({behavior:'smooth',block:'center'}) }
+  };
+  if(left>0) S._rt=setInterval(()=>{ if(!$('#routineCard')){ clearInterval(S._rt); return } paintRoutine() },30000);
+}
+
 function templateDraft(){
   const p=D(), s=S.settings;
   const place=p.location||s.city||'';
@@ -2221,8 +2396,10 @@ function renderPlan(m){
       <label class="f" style="margin-top:10px;max-width:220px" for="goalIn">Weekly goal <input type="number" id="goalIn" min="1" max="21" value="${goal}"></label>
     </div>
   </div>
+  ${plannerSection(all)}
   ${resultsSection(all)}`;
   m.onclick=e=>{
+    if(plannerClick(e,m)) return;
     const o=e.target.closest('[data-open]'); if(o){openPost(o.dataset.open);return}
     const ns=e.target.closest('[data-ns]'); if(ns){const p={...S.posts.get(ns.dataset.ns)}; const t=nextFreeSlot(p.id); if(!t){toast('No free slot. Add times on the right.');return} p.scheduledAt=t; savePost(p); renderPlan(m); toast('Scheduled for '+fmtDT(t)); return}
     const mp=e.target.closest('[data-mp]'); if(mp){const p={...S.posts.get(mp.dataset.mp)}; p.status='posted'; p.postedAt=Date.now(); savePost(p); renderPlan(m); toast('Marked as posted'); return}

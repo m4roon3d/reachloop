@@ -49,6 +49,11 @@ It runs in two places from the same file:
 - Your best posting times, a 14-day view, a queue, weekly goal and streak, Google Calendar reminders
 - Results log: enter Insights numbers after posting; rates per reach show what is working, and Claude turns them into findings that feed back into every caption and reach check
 
+**Planning with AI**
+- Weekly review: what worked and what lagged this week, then a plan for the next 7 days that uses your unscheduled drafts first and schedules them in one tap
+- Series planner: groups your past posts into repeatable themes, shows each series' average sends, and starts the next post in a series with the idea filled in
+- After you post: a first-hour checklist (pin the comment, Story, sends, replies) with a countdown, and a reminder to log results in 2 days
+
 **Places**
 - Save named places; photos taken within 300 m are tagged automatically
 - Claude can suggest a place name from GPS for new spots
