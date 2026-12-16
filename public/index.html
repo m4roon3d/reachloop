@@ -16,7 +16,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2223%22%20fill%3D%22%23151718%22/%3E%3Cg%20transform%3D%22translate%2812%2012%29%20scale%28.76%29%22%3E%3Cpath%20d%3D%22M67.00%2020.56%20A34%2034%200%201%201%2030.50%2022.15%22%20fill%3D%22none%22%20stroke%3D%22%23FF5A4E%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22/%3E%3Cpolygon%20points%3D%2238.69%2C16.41%2035.37%2C29.11%2025.62%2C15.19%22%20fill%3D%22%23FF5A4E%22/%3E%3Cpolygon%20points%3D%2261.26%2C56.50%2050.00%2C63.00%2038.74%2C56.50%2038.74%2C43.50%2050.00%2C37.00%2061.26%2C43.50%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223.2%22%20stroke-linejoin%3D%22round%22/%3E%3Cline%20x1%3D%2261.26%22%20y1%3D%2256.50%22%20x2%3D%2261.26%22%20y2%3D%2265.50%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22/%3E%3Cline%20x1%3D%2250.00%22%20y1%3D%2263.00%22%20x2%3D%2242.21%22%20y2%3D%2267.50%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22/%3E%3Cline%20x1%3D%2238.74%22%20y1%3D%2256.50%22%20x2%3D%2230.95%22%20y2%3D%2252.00%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22/%3E%3Cline%20x1%3D%2238.74%22%20y1%3D%2243.50%22%20x2%3D%2238.74%22%20y2%3D%2234.50%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22/%3E%3Cline%20x1%3D%2250.00%22%20y1%3D%2237.00%22%20x2%3D%2257.79%22%20y2%3D%2232.50%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22/%3E%3Cline%20x1%3D%2261.26%22%20y1%3D%2243.50%22%20x2%3D%2269.05%22%20y2%3D%2248.00%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Manrope:wght@500;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Manrope:wght@500;800&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@500;700;900&family=DM+Serif+Display&family=Bebas+Neue&family=Archivo+Black&family=Space+Grotesk:wght@500;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* Darkroom contact sheet: neutral paper/film-base greys, one safelight-red accent,
    mono for camera data and times. Mobile: one column + bottom bar; desktop: two-column editor. */
@@ -251,6 +251,42 @@ details summary{cursor:pointer;font-weight:600;font-size:14px}
 .rtitem.done strong{text-decoration:line-through;color:var(--muted)}
 .late{color:var(--accent)}
 .ovsel{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:3px 6px;font-size:13px}
+
+/* photo editor */
+#pe{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column}
+.pe-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line);background:var(--surface)}
+.pe-main{flex:1;min-height:0;display:flex;flex-direction:column}
+.pe-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px;background:#1b1c1d}
+.pe-stage canvas{max-height:100%;max-width:100%;width:auto;height:auto;touch-action:none;box-shadow:0 6px 30px rgba(0,0,0,.5)}
+.pe-side{background:var(--surface);border-top:1px solid var(--line);display:flex;flex-direction:column;max-height:46vh}
+.pe-tabs{display:flex;gap:2px;padding:6px 8px 0;overflow-x:auto}
+.pe-tabs button{border:0;background:transparent;padding:8px 12px;font-weight:700;font-size:13.5px;border-bottom:2px solid transparent;cursor:pointer;color:var(--muted);white-space:nowrap}
+.pe-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.pe-panel{overflow:auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+@media (min-width:900px){.pe-main{flex-direction:row}.pe-side{width:400px;max-height:none;border-top:0;border-left:1px solid var(--line)}}
+.looks{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.look{flex:0 0 auto;width:78px;border:2px solid transparent;border-radius:10px;background:none;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--ink)}
+.look canvas{width:78px;height:98px;border-radius:8px}
+.look[aria-pressed=true]{border-color:var(--accent)}
+.adj{display:grid;grid-template-columns:92px 1fr 44px;gap:8px;align-items:center;font-size:13px}
+.adj input[type=range]{width:100%}.adj .mono{text-align:right}
+.tsgal{display:flex;gap:6px;flex-wrap:wrap}
+.tsb{border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:15px;cursor:pointer}
+.chip{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:4px 10px;font-size:12.5px;cursor:pointer;font-weight:600}
+.chip[aria-pressed=true]{border-color:var(--accent);background:var(--surface)}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px}
+.sw.auto{font-size:11px;font-weight:800;background:var(--chip);color:var(--ink)}
+.lays{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.lay{flex:0 0 auto;width:74px;border:2px solid transparent;border-radius:10px;background:none;cursor:pointer;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--ink)}
+.lay[aria-pressed=true]{border-color:var(--accent)}.lay:disabled{opacity:.35;cursor:not-allowed}
+.themes{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px}
+.theme{flex:0 0 auto;width:84px;height:104px;border:2px solid var(--line);border-radius:12px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:10px;text-align:left}
+.theme b{font-size:30px;line-height:1}.theme span{font-size:11.5px;font-weight:700;line-height:1.15}
+.theme[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+#tplSeg{flex-wrap:wrap}
+#pe input[type=range]{accent-color:var(--accent)}
+@media (min-width:900px){.looks{flex-wrap:wrap;overflow:visible}}
 </style>
 </head>
 <body>
@@ -474,15 +510,17 @@ function splitCount(p){
 }
 async function renderSlides(p,W){
   const [rw,rh]=RATIOS[slideRatio(p)], H=Math.round(W*rh/rw), out=[];
+  await fontsFor(p);
   if(p.fit==='split'&&p.images.length===1&&p.format!=='reel'){
-    const im=p.images[0], src=await getImg(im.src), n=splitCount(p), TW=W*n;
+    const n=splitCount(p), TW=W*n, o=await imgFor(p.images[0],clamp(Math.round(TW*1.05),1200,5200)), im=o.im, src=o.src;
     let s=H/im.h; if(im.w*s<TW) s=TW/im.w;
     const dw=im.w*s, dh=im.h*s, ox=clamp(TW/2-im.fx*dw,TW-dw,0), oy=clamp(H/2-im.fy*dh,H-dh,0);
     for(let i=0;i<n;i++){const c=cv(W,H),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,ox-i*W,oy,dw,dh);out.push(c)}
     return out;
   }
-  for(const im of p.images){
-    const src=await getImg(im.src), c=cv(W,H), x=c.getContext('2d'); x.imageSmoothingQuality='high';
+  const edge=clamp(Math.round(W*2.1),1000,4096);
+  for(const im0 of p.images){
+    const o=await imgFor(im0,edge), src=o.src, im=o.im, c=cv(W,H), x=c.getContext('2d'); x.imageSmoothingQuality='high';
     if(p.fit==='border'&&p.format!=='reel'){
       if(p.border==='blur'){
         const t=cv(24,Math.round(24*H/W)); coverDraw(t.getContext('2d'),src,im,t.width,t.height);
@@ -491,12 +529,12 @@ async function renderSlides(p,W){
       const pd=W*(p.pad??4)/100, s=Math.min((W-2*pd)/im.w,(H-2*pd)/im.h), dw=im.w*s, dh=im.h*s;
       x.drawImage(src,(W-dw)/2,(H-dh)/2,dw,dh);
     } else coverDraw(x,src,im,W,H);
-    out.push(c);
+    out.push(decorate(c,im0));
   }
   return out;
 }
 const thumbCache=new Map();
-function thumbKey(p){return JSON.stringify([p.images.map(i=>[i.src.slice(-40),i.fx,i.fy]),p.ratio,p.fit,p.border,p.pad,p.format,p.slices])}
+function thumbKey(p){return JSON.stringify([p.images.map(i=>[i.src.slice(-40),i.fx,i.fy,i.ed,i.layers,i.frame]),p.ratio,p.fit,p.border,p.pad,p.format,p.slices])}
 async function gridThumb(p){
   if(!p.images.length) return '';
   const k=thumbKey(p); if(thumbCache.has(k)) return thumbCache.get(k);
@@ -795,6 +833,7 @@ function renderEditor(m){
       <div class="strip ${p.kind==='text'?'hide':''}" id="strip"></div>
       <div id="formatBox" class="card stack ${p.images.length?'':'hide'}"></div>
       <div id="focalBox" class="${p.images.length&&p.kind!=='text'?'':'hide'}"></div>
+      <div id="layoutBox" class="hide"></div>
       <div id="previewBox" class="${p.images.length?'':'hide'}">
         <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>Preview · as posted</h3>
           <div class="row wrap" style="gap:10px"><label class="small row" style="gap:6px"><input type="checkbox" id="maskT" ${S.showGridMask?'checked':''}> Show profile-grid crop</label>
@@ -992,14 +1031,16 @@ function paintFormat(){
 }
 function paintFocal(){
   const p=D(), b=$('#focalBox'); if(!b) return;
-  const im=p.images[S.selImg]; if(!im){b.innerHTML='';return}
+  const im=p.images[S.selImg]; if(!im){b.innerHTML=''; paintLayouts(); return}
   const needs=p.fit!=='border'||p.format==='reel';
   const vid=S.videos[im.k];
   b.innerHTML=`<div class="card stack">
-    <div class="row" style="justify-content:space-between"><h3>${needs?'Focus point · slide '+(S.selImg+1):'Slide '+(S.selImg+1)}</h3><span class="muted small">${needs?'Tap what must stay in frame':'Whole photo is kept'}</span></div>
+    <div class="row" style="justify-content:space-between"><h3>${needs?'Focus point · slide '+(S.selImg+1):'Slide '+(S.selImg+1)}</h3><span class="row" style="gap:8px"><span class="muted small">${needs?'Tap what must stay in frame':'Whole photo is kept'}</span><button class="btn sm primary" id="peOpen" type="button">✦ Edit photo${im.ed||im.layers&&im.layers.length||im.frame?' · edited':''}</button></span></div>
     <div class="focal" id="focal"><img src="${esc(im.src)}" alt="Slide ${S.selImg+1}">${needs?`<div class="ch" id="ch"></div>`:''}</div>
     ${vid?`<label class="small stack" style="gap:4px">Reel cover frame <input type="range" id="vt" min="0" max="1000" value="333"></label><div class="row"><button class="btn sm" id="useFrame">Use this frame as cover</button><span class="muted small">Instagram also lets you pick or upload a cover when posting.</span></div>`:''}
   </div>`;
+  $('#peOpen').onclick=()=>openPhotoEditor(S.selImg);
+  paintLayouts();
   const f=$('#focal'), img=f.querySelector('img');
   const place=()=>{ const ch=$('#ch'); if(!ch) return; const r=img.getBoundingClientRect(), fr=f.getBoundingClientRect(); const s=Math.min(r.width/im.w,r.height/im.h); const dw=im.w*s, dh=im.h*s; const ox=(r.width-dw)/2+(r.left-fr.left), oy=(r.height-dh)/2+(r.top-fr.top); ch.style.left=(ox+im.fx*dw)+'px'; ch.style.top=(oy+im.fy*dh)+'px'; };
   if(img.complete) place(); else img.onload=place;
@@ -1365,13 +1406,14 @@ function paintResCard(){
 
 /* ---------- text carousel maker ---------- */
 const SLIDE_TYPES=[['cover','Cover'],['content','Point'],['end','Last slide']];
-function slidesSig(p){ const st=S.settings, c=st.compliance||{}; return JSON.stringify([p.textSlides,p.ratio,st.colors,st.logo.length,st.handle,st.wsName,c.on&&c.onSlides?c.short:'',st.link]) }
+function slidesSig(p){ const st=S.settings, c=st.compliance||{}; return JSON.stringify([p.textSlides,p.ratio,st.colors,st.logo.length,st.handle,st.wsName,c.on&&c.onSlides?c.short:'',st.link,p.theme||'']) }
 function paintTextBox(){
   const p=D(), b=$('#textBox'); if(!b||p.kind!=='text') return;
   const sl=p.textSlides||[], stale=sl.length&&p.images.length&&p.slidesSig!==slidesSig(p);
   b.innerHTML=`<div class="card stack">
     <div class="row" style="justify-content:space-between"><h3>Text carousel</h3><span class="muted small">${sl.length?sl.length+' slides':'Teach one idea in 5 to 8 slides'}</span></div>
     <label class="f" for="tcTopic">Topic <input type="text" id="tcTopic" value="${esc(p.topic||'')}" placeholder="${isProduct()?'e.g. Why spreadsheets break when you track crypto':'e.g. 5 settings I use for street photos at night'}"></label>
+    <div class="themes" id="tcThemes" role="group" aria-label="Carousel theme">${THEMES.map(([k,n,t])=>{const bg=t?(t.g?`linear-gradient(135deg,${t.g[0]},${t.g[1]})`:t.bg):S.settings.colors.bg, fg=t?t.fg:S.settings.colors.fg, ac=t?t.ac:S.settings.colors.accent, ff=t?t.font:'Outfit'; return `<button class="theme" type="button" data-th="${k}" aria-pressed="${(p.theme||'')===k}" style="background:${bg};color:${fg};font-family:'${ff}',sans-serif"><b style="color:${ac};font-weight:${t&&t.fw||900}">Aa</b><span>${n}</span></button>`}).join('')}</div>
     <div class="row">${S.sample?`<button class="btn ${sl.length?'':'primary'}" id="tcDraft" type="button" ${S.tcBusy?'disabled':''}>${S.tcBusy?'Drafting…':sl.length?'Redraft with '+AI:'Draft slides with '+AI}</button>`:''}${sl.length?'':'<button class="btn ghost" id="tcBlank" type="button">Start blank</button>'}${S.tcBusy?'<span class="aiwait"><span class="spin"></span></span>':''}</div>
     ${!S.sample&&!sl.length?`<p class="muted small" style="margin:0">${S.web?'Turn on AI writing in Profile to draft slides from a topic, or start blank.':'Drafting needs Claude; you can start blank.'}</p>`:''}
     <div class="stack" id="tcList" style="gap:10px">${sl.map((x,i)=>`<div class="card" style="background:var(--bg);padding:10px">
@@ -1384,6 +1426,7 @@ function paintTextBox(){
     <p class="muted small" style="margin:0">Uses this workspace's colours, logo and handle (Profile → Workspace)${complianceOn()&&S.settings.compliance.onSlides?', with the risk disclaimer on every slide':''}.</p>`:''}
   </div>`;
   const list=$('#tcList');
+  $('#tcThemes').onclick=async e=>{ const t=e.target.closest('[data-th]'); if(!t) return; p.theme=t.dataset.th; touch(); if(p.images.length&&sl.length){ toast('Applying theme…'); await makeTextSlides(p); renderEditor($('#main')) } else paintTextBox() };
   $('#tcTopic').oninput=e=>{ p.topic=e.target.value; touch() };
   $('#tcBlank')&&($('#tcBlank').onclick=()=>{ p.textSlides=[{type:'cover',title:p.topic||'',body:''},{type:'content',title:'',body:''},{type:'content',title:'',body:''},{type:'end',title:'Save this for later',body:''}]; touch(); paintTextBox() });
   $('#tcDraft')&&($('#tcDraft').onclick=draftSlides);
@@ -1441,8 +1484,9 @@ Reply with only JSON:
   }
   S.tcBusy=false; renderEditor($('#main'));
 }
-async function ensureSlideFonts(){ try{ await Promise.all(['500 40px Outfit','800 72px Outfit','900 100px Outfit'].map(f=>document.fonts.load(f))) }catch(_){} }
-const FONT=(w,sz)=>`${w} ${sz}px Outfit, system-ui, -apple-system, sans-serif`;
+async function ensureSlideFonts(){ try{ await Promise.all(['500 40px Outfit','800 72px Outfit','900 100px Outfit'].map(f=>document.fonts.load(f))) }catch(_){} await loadFontsOnce() }
+let FAM='Outfit', FW=0;
+const FONT=(w,sz)=>`${FW||w} ${sz}px "${FAM}", Outfit, system-ui, -apple-system, sans-serif`;
 function wrapText(x,text,maxW){
   const out=[];
   for(const para of String(text||'').split('\n')){
@@ -1467,8 +1511,13 @@ function drawBlock(x,blk,left,top,weight,lh,color,accent){
   });
 }
 async function renderTextSlide(sp,i,n,W,H,st,logoImg){
-  const c=cv(W,H), x=c.getContext('2d'), col=st.colors||BRAND_DEFAULTS.colors, M=Math.round(W*0.08), inner=W-2*M;
-  x.fillStyle=col.bg; x.fillRect(0,0,W,H);
+  const th=(THEMES.find(t=>t[0]===st.theme)||[])[2]||null; let st2=st;
+  if(th){ FAM=th.font||'Outfit'; FW=th.fw||0; st2={...st,_th:th,_col:{bg:th.bg||th.g[0],fg:th.fg,accent:th.ac}} }
+  try{ return await renderTextSlideCore(sp,i,n,W,H,st2,logoImg) } finally{ FAM='Outfit'; FW=0 }
+}
+async function renderTextSlideCore(sp,i,n,W,H,st,logoImg){
+  const c=cv(W,H), x=c.getContext('2d'), col=st._col||st.colors||BRAND_DEFAULTS.colors, M=Math.round(W*0.08), inner=W-2*M;
+  themeBg(x,W,H,st._th,col);
   // top bar: logo + handle, counter
   let tx=M; const top=M, LG=Math.round(W*0.062);
   if(logoImg){ const d=srcDims(logoImg), sc=Math.min(LG/d.w,LG/d.h); x.drawImage(logoImg,M,top+(LG-d.h*sc)/2,d.w*sc,d.h*sc); tx=M+LG+18 }
@@ -1517,7 +1566,7 @@ async function renderTextSlide(sp,i,n,W,H,st,logoImg){
 async function makeTextSlides(p){
   const sl=(p.textSlides||[]).filter(x=>(x.title||'').trim()||(x.body||'').trim()); if(!sl.length){ toast('Add some slide text first'); return }
   await ensureSlideFonts();
-  const st=S.settings, [rw,rh]=RATIOS[p.ratio||'3:4'], W=1080, H=Math.round(W*rh/rw);
+  const st=Object.assign({},S.settings,{theme:p.theme||''}), [rw,rh]=RATIOS[p.ratio||'3:4'], W=1080, H=Math.round(W*rh/rw);
   let logo=null; if(st.kind==='product'&&st.logo){ try{ logo=await getImg(st.logo) }catch(_){} }
   const ims=[];
   for(let i=0;i<sl.length;i++){
@@ -1530,6 +1579,461 @@ async function makeTextSlides(p){
   p.alt=ims.map((_,i)=>p.alt[i]||[sl[i].title,sl[i].body].filter(Boolean).join('. ').replace(/\n/g,' ').slice(0,200));
   p.slidesSig=slidesSig(p); savePost(p);
 }
+
+/* ---------- pro editor: looks, adjustments, text layers, frames, layouts ---------- */
+const FONT_LIST=['Outfit','Playfair Display','DM Serif Display','Bebas Neue','Archivo Black','Space Grotesk','Caveat','JetBrains Mono'];
+const FONT_FIXW={'DM Serif Display':400,'Bebas Neue':400,'Archivo Black':400};
+let fontsP=null;
+async function loadFonts(){ try{ await Promise.all(FONT_LIST.map(f=>document.fonts.load(`${FONT_FIXW[f]||700} 40px "${f}"`,'Aa'))) }catch(_){} }
+const loadFontsOnce=()=>fontsP||(fontsP=loadFonts());
+const hexRGB=h=>{ const n=parseInt(String(h).replace('#','').slice(0,6),16)||0; return [(n>>16)&255,(n>>8)&255,n&255] };
+const hexA=(h,a)=>{ const [r,g,b]=hexRGB(h); return `rgba(${r},${g},${b},${a==null?1:a})` };
+const NEUTRAL={exposure:0,contrast:0,highlights:0,shadows:0,saturation:0,vibrance:0,warmth:0,tint:0,fade:0,vignette:0,grain:0,sharpen:0,bw:0,tintS:'',tintH:'',tintSA:0,tintHA:0};
+const LOOKS=[
+ ['none','Original',{}],
+ ['vivid','Vivid',{contrast:.12,saturation:.26,vibrance:.25,sharpen:.25}],
+ ['golden','Golden hour',{warmth:.38,exposure:.08,highlights:-.15,shadows:.18,saturation:.1,tintH:'#FFB347',tintHA:.2,vignette:.2}],
+ ['teal','Teal & orange',{contrast:.16,saturation:.08,tintS:'#0F6E7A',tintSA:.32,tintH:'#FF9A4D',tintHA:.24}],
+ ['film','Warm film',{warmth:.12,contrast:.08,fade:.22,saturation:-.05,grain:.28,tintS:'#2E4A3F',tintSA:.14,tintH:'#F4D9A8',tintHA:.14}],
+ ['soft','Soft portrait',{exposure:.12,contrast:-.1,warmth:.1,saturation:-.08,fade:.12,shadows:.18,highlights:-.12}],
+ ['moody','Moody',{exposure:-.16,contrast:.24,saturation:-.15,shadows:-.12,vignette:.42,tintS:'#10303A',tintSA:.22}],
+ ['mono','Mono',{bw:1,contrast:.16,grain:.15}],
+ ['noir','Noir',{bw:1,contrast:.5,exposure:-.1,vignette:.5,grain:.25,sharpen:.25}],
+ ['matte','Matte',{fade:.36,contrast:-.04,saturation:-.1}],
+ ['cool','Cool blue',{warmth:-.32,tint:-.05,contrast:.08,tintS:'#1B3A6B',tintSA:.22}],
+ ['green','Fuji green',{tint:-.14,warmth:-.05,contrast:.1,saturation:.08,tintS:'#1F5F4A',tintSA:.22,fade:.1}],
+ ['sunset','Sunset glow',{warmth:.5,tint:.1,saturation:.2,contrast:.1,tintH:'#FF5E62',tintHA:.22}],
+ ['street','Gritty street',{contrast:.32,saturation:-.28,shadows:-.1,grain:.38,sharpen:.35,vignette:.25}],
+ ['pastel','Airy pastel',{exposure:.2,contrast:-.16,saturation:-.1,fade:.2,tintH:'#FFD1E8',tintHA:.14}],
+ ['cine','Cinematic',{contrast:.2,saturation:-.05,tintS:'#0A3D4A',tintSA:.32,tintH:'#E8A860',tintHA:.22,vignette:.3,fade:.08}],
+];
+const ADJ=[['exposure','Exposure',-1],['contrast','Contrast',-1],['highlights','Highlights',-1],['shadows','Shadows',-1],['saturation','Saturation',-1],['vibrance','Vibrance',-1],['warmth','Warmth',-1],['tint','Tint',-1],['fade','Fade',0],['vignette','Vignette',0],['grain','Grain',0],['sharpen','Sharpen',0]];
+function edParams(ed){
+  const P={...NEUTRAL}, lk=ed&&ed.look&&ed.look!=='none'?ed.look:'', L=(LOOKS.find(l=>l[0]===lk)||[])[2]||{}, k=lk?(ed.amt==null?100:ed.amt)/100:0;
+  for(const key in L){ const v=L[key]; P[key]=typeof v==='number'?v*k:v }
+  const a=(ed&&ed.adj)||{}; for(const [key] of ADJ) if(a[key]) P[key]+=a[key];
+  return P;
+}
+function edNeutral(ed){ if(!ed) return true; const a=ed.adj||{}; return (!ed.look||ed.look==='none')&&!Object.values(a).some(v=>v)&&!ed.rot&&!ed.flip&&!(ed.q%4) }
+function mergeEd(ed,extra){
+  if(!extra) return ed; const own=ed&&ed.look&&ed.look!=='none';
+  return {...(ed||{}),look:own?ed.look:extra.look,amt:own?ed.amt:extra.amt};
+}
+function grade(c,P){
+  const w=c.width,h=c.height,x=c.getContext('2d'),id=x.getImageData(0,0,w,h),d=id.data;
+  const ex=Math.pow(2,P.exposure*1.3), ct=1+P.contrast*1.15, wr=1+P.warmth*.24, wb=1-P.warmth*.24, tg=1-P.tint*.14, tm=1+P.tint*.07;
+  const sat=1+P.saturation, vib=P.vibrance, fd=P.fade, sh=P.shadows*.5, hl=P.highlights*.5, bw=clamp(P.bw,0,1);
+  const sS=P.tintSA&&P.tintS?hexRGB(P.tintS).map(v=>v/255):null, sH=P.tintHA&&P.tintH?hexRGB(P.tintH).map(v=>v/255):null;
+  const vg=P.vignette, gr=P.grain*.22, cx=w/2, cy=h/2, rmax=Math.sqrt(cx*cx+cy*cy);
+  let seed=1234567, px=0, X=0, Y=0;
+  for(let i=0;i<d.length;i+=4,px++){
+    X=px%w; Y=(px/w)|0;
+    let r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255;
+    r*=ex*wr*tm; g*=ex*tg; b*=ex*wb*tm;
+    r=(r-.5)*ct+.5; g=(g-.5)*ct+.5; b=(b-.5)*ct+.5;
+    let L=.2126*r+.7152*g+.0722*b; const lc=L<0?0:L>1?1:L;
+    if(sh||hl){ const k=sh*(1-lc)*(1-lc)+hl*lc*lc; r+=k; g+=k; b+=k; L+=k }
+    const mx=Math.max(r,g,b), mn=Math.min(r,g,b), cs=mx>0?(mx-mn)/mx:0, f=sat+vib*(1-cs);
+    r=L+(r-L)*f; g=L+(g-L)*f; b=L+(b-L)*f;
+    if(bw){ r+=(L-r)*bw; g+=(L-g)*bw; b+=(L-b)*bw }
+    if(fd){ const k=1-fd*.25, o=fd*.1; r=r*k+o; g=g*k+o; b=b*k+o }
+    if(sS){ const a=P.tintSA*(1-lc)*(1-lc); r+=(sS[0]-r)*a; g+=(sS[1]-g)*a; b+=(sS[2]-b)*a }
+    if(sH){ const a=P.tintHA*lc*lc; r+=(sH[0]-r)*a; g+=(sH[1]-g)*a; b+=(sH[2]-b)*a }
+    if(vg){ const dx=X-cx, dy=Y-cy, q=Math.sqrt(dx*dx+dy*dy)/rmax, k=1-vg*Math.pow(q,2.4)*1.25; r*=k; g*=k; b*=k }
+    if(gr>0){ seed=(Math.imul(seed,1664525)+1013904223)>>>0; const n=((seed>>>8)/16777216-.5)*gr*(1-Math.abs(L-.5)*.8); r+=n; g+=n; b+=n }
+    d[i]=(r<0?0:r>1?1:r)*255+.5|0; d[i+1]=(g<0?0:g>1?1:g)*255+.5|0; d[i+2]=(b<0?0:b>1?1:b)*255+.5|0;
+  }
+  x.putImageData(id,0,0);
+  if(P.sharpen>.01){
+    const id2=x.getImageData(0,0,w,h), o=id2.data, s=new Uint8ClampedArray(o), k=P.sharpen*.8, w4=w*4;
+    for(let y=1;y<h-1;y++) for(let xx=1;xx<w-1;xx++){ const p=(y*w+xx)*4; for(let ch=0;ch<3;ch++){ const q=p+ch; o[q]=s[q]*(1+4*k)-k*(s[q-4]+s[q+4]+s[q-w4]+s[q+w4]) } }
+    x.putImageData(id2,0,0);
+  }
+}
+async function buildEdited(raw,ed,maxEdge){
+  const {w:rw,h:rh}=srcDims(raw), sc=Math.min(1,maxEdge/Math.max(rw,rh));
+  const w=Math.max(1,Math.round(rw*sc)), h=Math.max(1,Math.round(rh*sc));
+  const q=(((ed.q||0)%4)+4)%4, swap=q%2===1, ow=swap?h:w, oh=swap?w:h;
+  const c=cv(ow,oh), x=c.getContext('2d'); x.imageSmoothingQuality='high';
+  const deg=ed.rot||0, th=deg*Math.PI/180, ar=Math.max(ow/oh,oh/ow), z=deg?Math.cos(Math.abs(th))+Math.sin(Math.abs(th))*ar:1;
+  x.translate(ow/2,oh/2); x.rotate(th); x.scale(z*(ed.flip?-1:1),z); x.rotate(q*Math.PI/2);
+  x.drawImage(raw,-w/2,-h/2,w,h);
+  const P=edParams(ed); if(Object.keys(P).some(k=>P[k]!==NEUTRAL[k])) grade(c,P);
+  return c;
+}
+const edCache=new Map();
+async function imgFor(im,maxEdge=2400,extra=null){
+  const raw=await getImg(im.src), ed=mergeEd(im.ed,extra);
+  if(edNeutral(ed)) return {src:raw,im};
+  const key=im.src.length+im.src.slice(-60)+'|'+maxEdge+'|'+JSON.stringify(ed);
+  let pr=edCache.get(key);
+  if(!pr){ pr=buildEdited(raw,ed,maxEdge); edCache.set(key,pr); if(edCache.size>16) edCache.delete(edCache.keys().next().value); pr.catch(()=>edCache.delete(key)) }
+  const c=await pr; return {src:c,im:{...im,w:c.width,h:c.height}};
+}
+/* text layers */
+const LBOX=new WeakMap();
+const TS=[
+ ['Headline',{font:'Outfit',weight:900,size:.085,color:'#ffffff',fx:'shadow',y:.5}],
+ ['Big caps',{font:'Bebas Neue',weight:400,size:.15,color:'#ffffff',fx:'shadow',upper:1,spacing:.03,y:.5}],
+ ['Serif',{font:'Playfair Display',weight:700,size:.08,color:'#ffffff',fx:'shadow',y:.5}],
+ ['Elegant',{font:'DM Serif Display',weight:400,size:.075,color:'#ffffff',fx:'shadow',spacing:.01,y:.5}],
+ ['Script',{font:'Caveat',weight:700,size:.11,color:'#ffffff',fx:'shadow',y:.5}],
+ ['Outline',{font:'Archivo Black',weight:400,size:.11,color:'#ffffff',fx:'outline',y:.5}],
+ ['Highlight',{font:'Archivo Black',weight:400,size:.055,color:'#111111',fx:'hl',bg:'#FFE14D',bga:1,y:.8}],
+ ['Pill',{font:'Space Grotesk',weight:700,size:.034,color:'#111111',fx:'pill',bg:'#ffffff',bga:1,upper:1,spacing:.1,y:.9}],
+ ['Dark pill',{font:'Space Grotesk',weight:700,size:.034,color:'#ffffff',fx:'pill',bg:'#000000',bga:.6,upper:1,spacing:.1,y:.9}],
+ ['Lower bar',{font:'Outfit',weight:700,size:.04,color:'#ffffff',fx:'bar',bg:'#000000',bga:.55,y:.92}],
+ ['Stamp',{font:'JetBrains Mono',weight:500,size:.028,color:'#ffffff',fx:'shadow',upper:1,spacing:.1,y:.94}],
+ ['Quote',{font:'Playfair Display',weight:700,size:.06,color:'#ffffff',fx:'box',bg:'#000000',bga:.45,y:.5}],
+];
+function drawLayer(x,W,H,L){
+  const fs=Math.max(4,L.size*W), fixed=FONT_FIXW[L.font];
+  x.save(); x.translate(L.x*W,L.y*H); x.rotate((L.rot||0)*Math.PI/180);
+  x.font=`${fixed||L.weight||700} ${fs}px "${L.font||'Outfit'}", system-ui, sans-serif`; x.textAlign='center'; x.textBaseline='middle';
+  if(x.letterSpacing!==undefined) x.letterSpacing=((L.spacing||0)*fs)+'px';
+  const text=L.upper?String(L.text||'').toUpperCase():String(L.text||'');
+  const lines=wrapText(x,text,W*.84).map(l=>l.t), lh=fs*1.18, bh=lines.length*lh, bw=Math.max(1,...lines.map(l=>x.measureText(l).width));
+  const px=L.fx==='pill'?fs*.6:L.fx==='box'?fs*.55:L.fx==='hl'?fs*.28:0, py=L.fx==='pill'?fs*.3:L.fx==='box'?fs*.45:0;
+  LBOX.set(L,{w:L.fx==='bar'?W:bw+2*px,h:bh+2*py+(L.fx==='bar'?fs*.7:0)});
+  const y0=-bh/2;
+  if(L.fx==='pill'||L.fx==='box'){ x.fillStyle=hexA(L.bg||'#000',L.bga); const rw=bw+2*px, rh=bh+2*py; rrect(x,-rw/2,-rh/2,rw,rh,L.fx==='pill'?rh/2:fs*.14); x.fill() }
+  else if(L.fx==='bar'){ x.fillStyle=hexA(L.bg||'#000',L.bga); x.fillRect(-L.x*W,-bh/2-fs*.35,W,bh+fs*.7) }
+  else if(L.fx==='hl'){ x.fillStyle=hexA(L.bg||'#FFE14D',L.bga); lines.forEach((l,j)=>{ const lw=x.measureText(l).width+2*px; rrect(x,-lw/2,y0+j*lh+lh*.04,lw,lh*.92,fs*.1); x.fill() }) }
+  if(L.fx==='shadow'){ x.shadowColor='rgba(0,0,0,.55)'; x.shadowBlur=fs*.2; x.shadowOffsetY=fs*.04 }
+  if(L.fx==='outline'){ x.lineJoin='round'; x.lineWidth=Math.max(2,fs*.045); x.strokeStyle=L.color||'#fff'; x.shadowColor='rgba(0,0,0,.35)'; x.shadowBlur=fs*.15 }
+  x.fillStyle=L.color||'#fff';
+  lines.forEach((l,j)=>{ const yy=y0+j*lh+lh/2; if(L.fx==='outline') x.strokeText(l,0,yy); else x.fillText(l,0,yy) });
+  x.restore();
+}
+/* frames */
+function placeInto(x,src,rx,ry,rw,rh,mid){ const k=Math.min(rw/src.width,rh/src.height), w=src.width*k, h=src.height*k; x.drawImage(src,rx+(rw-w)/2,ry+(mid?(rh-h)/2:0),w,h); return [rx+(rw-w)/2,ry+(mid?(rh-h)/2:0),w,h] }
+function fitInto(x,src,dx,dy,dw,dh){ const sw=src.width, sh=src.height, s=Math.max(dw/sw,dh/sh), cw=dw/s, ch=dh/s; x.drawImage(src,(sw-cw)/2,(sh-ch)/2,cw,ch,dx,dy,dw,dh) }
+const FRAMES=[['none','None'],['white','Gallery'],['black','Black mat'],['polaroid','Polaroid'],['film','Film strip'],['round','Rounded'],['shadow','Floating print'],['double','Double line']];
+const FRAME_MAT={white:'#ffffff',black:'#0b0b0b',polaroid:'#F8F5EE',film:'#0d0d0e',round:'#F1ECE2',shadow:'#E8E6E1',double:'#ffffff'};
+function frameIt(c,fr){
+  if(!fr||!fr.k||fr.k==='none') return c;
+  const W=c.width,H=c.height,o=cv(W,H),x=o.getContext('2d'); x.imageSmoothingQuality='high';
+  const mat=fr.c||FRAME_MAT[fr.k]||'#fff';
+  if(fr.k==='white'||fr.k==='black'){ const m=W*.055; x.fillStyle=mat; x.fillRect(0,0,W,H); fitInto(x,c,m,m,W-2*m,H-2*m) }
+  else if(fr.k==='polaroid'){
+    const m=W*.06, mb=W*.2; x.fillStyle=mat; x.fillRect(0,0,W,H);
+    x.shadowColor='rgba(0,0,0,.2)'; x.shadowBlur=W*.01; x.shadowOffsetY=W*.003; x.fillStyle='#000'; const k=Math.min((W-2*m)/W,(H-m-mb)/H); x.fillRect((W-W*k)/2,m,W*k,H*k); x.shadowColor='transparent';
+    placeInto(x,c,m,m,W-2*m,H-m-mb);
+    const cap=(fr.cap||'').trim(); if(cap){ x.fillStyle='#2b2b2b'; x.font=`700 ${mb*.42}px "Caveat", cursive`; x.textAlign='center'; x.textBaseline='middle'; x.fillText(cap.slice(0,40),W/2,H-mb/2-m*.1) }
+  } else if(fr.k==='film'){
+    const m=W*.1, tb=W*.055; x.fillStyle=mat; x.fillRect(0,0,W,H);
+    placeInto(x,c,m,tb,W-2*m,H-2*tb,true);
+    const hw=m*.38, hh=m*.28, step=hh*2.1; x.fillStyle='#e6e2d6';
+    for(let y=step*.5;y<H-hh;y+=step){ rrect(x,(m-hw)/2,y,hw,hh,hh*.25); x.fill(); rrect(x,W-m+(m-hw)/2,y,hw,hh,hh*.25); x.fill() }
+    x.fillStyle='#F2A33A'; x.font=`500 ${tb*.5}px "JetBrains Mono", monospace`; x.textAlign='left'; x.textBaseline='middle'; x.fillText('400  ▸ 12A',m,H-tb/2);
+  } else if(fr.k==='round'){
+    const m=W*.06; x.fillStyle=mat; x.fillRect(0,0,W,H);
+    x.shadowColor='rgba(0,0,0,.25)'; x.shadowBlur=W*.03; x.shadowOffsetY=W*.012; x.fillStyle='#000'; rrect(x,m,m,W-2*m,H-2*m,W*.05); x.fill(); x.shadowColor='transparent';
+    x.save(); rrect(x,m,m,W-2*m,H-2*m,W*.05); x.clip(); fitInto(x,c,m,m,W-2*m,H-2*m); x.restore();
+  } else if(fr.k==='shadow'){
+    const m=W*.09; x.fillStyle=mat; x.fillRect(0,0,W,H);
+    x.shadowColor='rgba(0,0,0,.4)'; x.shadowBlur=W*.045; x.shadowOffsetY=W*.016; x.fillStyle='#000'; x.fillRect(m,m,W-2*m,H-2*m); x.shadowColor='transparent';
+    fitInto(x,c,m,m,W-2*m,H-2*m);
+  } else if(fr.k==='double'){
+    x.drawImage(c,0,0); x.strokeStyle=mat; x.lineWidth=Math.max(2,W*.004);
+    x.strokeRect(W*.035,W*.035,W-W*.07,H-W*.07); x.lineWidth=Math.max(1,W*.0018); x.strokeRect(W*.05,W*.05,W-W*.1,H-W*.1);
+  } else return c;
+  return o;
+}
+function decorate(c,im){
+  if(im.layers&&im.layers.length){ const x=c.getContext('2d'); for(const L of im.layers) drawLayer(x,c.width,c.height,L) }
+  return frameIt(c,im.frame);
+}
+async function fontsFor(p){ if(p.images.some(i=>(i.layers&&i.layers.length)||(i.frame&&i.frame.k&&i.frame.k!=='none'))) await loadFontsOnce() }
+/* collage layouts */
+const CR=(x,y,w,h,o)=>({x,y,w,h,...o});
+const LAYOUTS=[
+ ['duo-v','Stacked 2',[CR(0,0,1,.5),CR(0,.5,1,.5)],{}],
+ ['duo-h','Side by side',[CR(0,0,.5,1),CR(.5,0,.5,1)],{}],
+ ['trio-col','3 columns',[CR(0,0,1/3,1),CR(1/3,0,1/3,1),CR(2/3,0,1/3,1)],{}],
+ ['trio-row','3 rows',[CR(0,0,1,1/3),CR(0,1/3,1,1/3),CR(0,2/3,1,1/3)],{}],
+ ['hero-2','Hero + 2',[CR(0,0,1,.62),CR(0,.62,.5,.38),CR(.5,.62,.5,.38)],{}],
+ ['side-2','Feature + 2',[CR(0,0,.62,1),CR(.62,0,.38,.5),CR(.62,.5,.38,.5)],{}],
+ ['quad','Four grid',[CR(0,0,.5,.5),CR(.5,0,.5,.5),CR(0,.5,.5,.5),CR(.5,.5,.5,.5)],{}],
+ ['hero-3','Hero + 3',[CR(0,0,1,.6),CR(0,.6,1/3,.4),CR(1/3,.6,1/3,.4),CR(2/3,.6,1/3,.4)],{}],
+ ['six','Six grid',[CR(0,0,.5,1/3),CR(.5,0,.5,1/3),CR(0,1/3,.5,1/3),CR(.5,1/3,.5,1/3),CR(0,2/3,.5,1/3),CR(.5,2/3,.5,1/3)],{}],
+ ['mag','Magazine inset',[CR(0,0,1,1,{full:1}),CR(.5,.6,.42,.3,{border:1})],{}],
+ ['pol3','Polaroid trio',[{cx:.4,cy:.28,w:.5,r:-6},{cx:.6,cy:.52,w:.5,r:5},{cx:.42,cy:.76,w:.5,r:-3}],{free:1}],
+ ['pol2','Polaroid pair',[{cx:.46,cy:.3,w:.62,r:-4},{cx:.54,cy:.7,w:.62,r:4}],{free:1}],
+ ['film','Film strip',[CR(.14,.03,.72,.3),CR(.14,.355,.72,.3),CR(.14,.68,.72,.3)],{bg:'#0c0c0c',deco:'film'}],
+ ['diag','Diagonal split',[{poly:[[0,0],[1,0],[.6,1],[0,1]]},{poly:[[1,0],[1,1],[.6,1]]}],{diag:1}],
+];
+const LAY_BG=['#ffffff','#111111','#F2EEE6','#DCE3D5','#F3DAD5','#14213D','#E8E2D4'];
+function layoutSVG(L){
+  const cells=L[2], pts=c=>c.poly.map(q=>(q[0]*60).toFixed(1)+','+(q[1]*80).toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 60 80" width="46" height="61" aria-hidden="true"><rect width="60" height="80" rx="3" fill="${L[3].bg||'var(--surface)'}" stroke="var(--line)"/>${cells.map(c=>c.poly?`<polygon points="${pts(c)}" fill="var(--muted)" opacity=".6" stroke="var(--surface)" stroke-width="1.2"/>`:c.cx!=null?`<rect x="${(c.cx-c.w/2)*60}" y="${(c.cy-c.w*.6*.75)*80}" width="${c.w*60}" height="${c.w*60*1.2}" fill="#fff" stroke="var(--muted)" transform="rotate(${c.r} ${c.cx*60} ${c.cy*80})"/>`:`<rect x="${c.x*60+1.5}" y="${c.y*80+1.5}" width="${c.w*60-3}" height="${c.h*80-3}" fill="var(--muted)" opacity=".6" rx="1"/>`).join('')}</svg>`;
+}
+async function renderCollage(L,pick,W,H,o){
+  const c=cv(W,H), x=c.getContext('2d'); x.imageSmoothingQuality='high';
+  const cells=L[2], opt=L[3], bg=opt.bg||o.bg; x.fillStyle=bg; x.fillRect(0,0,W,H);
+  const g=W*(o.gap/100), rad=W*(o.rad/100), srcs=[]; for(const im of pick) srcs.push(await imgFor(im,1800));
+  const draw=(s,px,py,pw,ph,r)=>{ x.save(); rrect(x,px,py,pw,ph,Math.min(r,pw/2,ph/2)); x.clip(); x.translate(px,py); coverDraw(x,s.src,s.im,pw,ph); x.restore() };
+  cells.forEach((cl,i)=>{
+    const s=srcs[i];
+    if(cl.poly){
+      x.save(); x.beginPath(); cl.poly.forEach((q,j)=>j?x.lineTo(q[0]*W,q[1]*H):x.moveTo(q[0]*W,q[1]*H)); x.closePath(); x.clip(); coverDraw(x,s.src,s.im,W,H); x.restore(); return;
+    }
+    if(cl.cx!=null){
+      const cw=cl.w*W, ch=cw*1.2, m=cw*.06, mb=cw*.2;
+      x.save(); x.translate(cl.cx*W,cl.cy*H); x.rotate(cl.r*Math.PI/180);
+      x.shadowColor='rgba(0,0,0,.35)'; x.shadowBlur=W*.03; x.shadowOffsetY=W*.012; x.fillStyle='#FBF9F3'; x.fillRect(-cw/2,-ch/2,cw,ch); x.shadowColor='transparent';
+      x.beginPath(); x.rect(-cw/2+m,-ch/2+m,cw-2*m,ch-m-mb); x.clip(); x.translate(-cw/2+m,-ch/2+m); coverDraw(x,s.src,s.im,cw-2*m,ch-m-mb); x.restore(); return;
+    }
+    if(cl.full){ draw(s,0,0,W,H,0); return }
+    if(cl.border){
+      const b=W*.012, px=cl.x*W, py=cl.y*H, pw=cl.w*W, ph=cl.h*H;
+      x.save(); x.shadowColor='rgba(0,0,0,.4)'; x.shadowBlur=W*.03; x.shadowOffsetY=W*.01; x.fillStyle='#fff'; x.fillRect(px-b,py-b,pw+2*b,ph+2*b); x.restore();
+      draw(s,px,py,pw,ph,0); return;
+    }
+    const ax=g/2, ay=g/2, aw=W-g, ah=H-g, px=ax+cl.x*aw+g/2, py=ay+cl.y*ah+g/2, pw=cl.w*aw-g, ph=cl.h*ah-g;
+    draw(s,px,py,pw,ph,rad);
+  });
+  if(opt.diag){ x.strokeStyle=bg; x.lineWidth=g; x.beginPath(); x.moveTo(W*.6+W*.4*0,H); x.lineTo(W,0); x.stroke() }
+  if(opt.deco==='film'){
+    const hw=W*.035, hh=W*.026, step=hh*2.2; x.fillStyle='#e6e2d6';
+    for(let y=step*.4;y<H-hh;y+=step){ rrect(x,W*.07,y,hw,hh,hh*.25); x.fill(); rrect(x,W-W*.07-hw,y,hw,hh,hh*.25); x.fill() }
+  }
+  return c;
+}
+S.ly=S.ly||{k:'quad',bg:'#ffffff',gap:2.5,rad:0};
+function paintLayouts(){
+  const p=D(), b=$('#layoutBox'); if(!b) return;
+  const show=p.images.length>=2&&p.kind!=='text'; b.classList.toggle('hide',!show); if(!show){ b.innerHTML=''; return }
+  const ly=S.ly, n=p.images.length, cur=LAYOUTS.find(l=>l[0]===ly.k)||LAYOUTS[6], need=cur[2].length;
+  b.innerHTML=`<div class="card stack"><div class="row" style="justify-content:space-between"><h3>Layout templates</h3><span class="muted small">Combine photos into one slide</span></div>
+    <div class="lays" id="lays">${LAYOUTS.map(l=>`<button class="lay" data-ly="${l[0]}" aria-pressed="${l[0]===cur[0]}" ${l[2].length>n?'disabled':''} title="${l[2].length} photos">${layoutSVG(l)}<span>${l[1]}</span><span class="muted" style="font-size:10.5px">${l[2].length} photos</span></button>`).join('')}</div>
+    <div class="row small" style="gap:8px">Background ${LAY_BG.map(c=>`<button class="sw" data-bg="${c}" aria-pressed="${ly.bg===c}" aria-label="Background ${c}" style="background:${c}"></button>`).join('')}</div>
+    <div class="row small" style="gap:14px"><label class="row" style="gap:6px">Gap <input type="range" id="lyGap" min="0" max="8" step=".5" value="${ly.gap}" style="width:100px"></label><label class="row" style="gap:6px">Corners <input type="range" id="lyRad" min="0" max="8" step=".5" value="${ly.rad}" style="width:100px"></label></div>
+    <div class="row"><button class="btn primary" id="lyMake">Make collage slide</button><span class="muted small">Uses ${need} photos from slide ${S.selImg+1}. The originals stay.</span></div></div>`;
+  b.onclick=e=>{ const l=e.target.closest('[data-ly]'), s=e.target.closest('[data-bg]'); if(l&&!l.disabled){ ly.k=l.dataset.ly; paintLayouts() } else if(s){ ly.bg=s.dataset.bg; paintLayouts() } };
+  $('#lyGap').oninput=e=>{ ly.gap=+e.target.value };
+  $('#lyRad').oninput=e=>{ ly.rad=+e.target.value };
+  $('#lyMake').onclick=makeCollage;
+}
+async function makeCollage(){
+  const p=D(), L=LAYOUTS.find(l=>l[0]===S.ly.k)||LAYOUTS[6], need=L[2].length; if(p.images.length<need||p.images.length>=20&&false) return;
+  const btn=$('#lyMake'); btn.disabled=true; btn.textContent='Composing…';
+  try{
+    const pick=[]; for(let i=0;i<need;i++) pick.push(p.images[(S.selImg+i)%p.images.length]);
+    const [rw,rh]=RATIOS[slideRatio(p)], W=1080, H=Math.round(W*rh/rw);
+    const c=await renderCollage(L,pick,W,H,S.ly), st=await storeImage(c,W);
+    const im={k:newId(),src:st.src,assetId:st.assetId||null,w:st.w,h:st.h,fx:.5,fy:.5,exif:{},name:'collage'};
+    imgCache.set(st.src,Promise.resolve(c));
+    if(p.images.length>=20) p.images.pop();
+    p.images.splice(S.selImg,0,im); p.alt.splice(S.selImg,0,'Collage of '+need+' photos'); p.fit=p.fit==='split'?'fill':p.fit;
+    autoFormat(p); savePost(p); paintStrip(); paintFocal(); paintSlides(); paintAlt(); paintStudio(); toast('Collage added as slide '+(S.selImg+1)+'. Your originals are still there.');
+  }catch(e){ console.error(e); toast('Could not make the collage'); }
+  const b2=$('#lyMake'); if(b2){ b2.disabled=false; b2.textContent='Make collage slide' }
+}
+/* photo editor overlay */
+function openPhotoEditor(idx){
+  const p=D(), im=p.images[idx]; if(!im||$('#pe')) return;
+  const snap=JSON.stringify([im.ed||null,im.layers||null,im.frame||null]);
+  im.ed=im.ed||{look:'none',amt:100,adj:{},rot:0,flip:0,q:0}; im.ed.adj=im.ed.adj||{}; im.layers=im.layers||[]; im.frame=im.frame||{k:'none'};
+  let tab='looks', sel=-1, showOrig=false, busy=false, dirty=false, base=null;
+  const o=document.createElement('div'); o.id='pe'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','Photo editor');
+  const TABS=[['looks','Looks'],['adjust','Adjust'],['text','Text'],['frame','Frames'],['crop','Rotate']];
+  o.innerHTML=`<div class="pe-top"><button class="btn sm" id="peCancel">Cancel</button><div class="row" style="gap:6px"><button class="btn sm ghost" id="peReset">Reset</button><button class="btn sm" id="peBefore" aria-pressed="false">Hold for before</button></div><button class="btn sm primary" id="peDone">Done</button></div>
+    <div class="pe-main"><div class="pe-stage"><canvas id="peCv" width="10" height="10" aria-label="Preview of slide ${idx+1}"></canvas></div>
+    <div class="pe-side"><div class="pe-tabs" role="tablist">${TABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${l}</button>`).join('')}</div><div class="pe-panel" id="pePanel"></div></div></div>`;
+  document.body.appendChild(o); document.body.style.overflow='hidden';
+  loadFontsOnce().then(()=>draw());
+  const close=()=>{ o.remove(); document.body.style.overflow=''; document.removeEventListener('keydown',onKey) };
+  const onKey=e=>{ if(e.key==='Escape') cancel() };
+  document.addEventListener('keydown',onKey);
+  const cleanup=()=>{ if(edNeutral(im.ed)) delete im.ed; if(!im.layers.length) delete im.layers; if(!im.frame||im.frame.k==='none') delete im.frame };
+  const cancel=()=>{ const [a,b,c]=JSON.parse(snap); for(const [k,v] of [['ed',a],['layers',b],['frame',c]]){ if(v) im[k]=v; else delete im[k] } close() };
+  const done=()=>{ cleanup(); savePost(p); close(); paintStrip(); paintSlides(); paintFocal(); toast('Edit saved') };
+  async function draw(){
+    if(busy){ dirty=true; return } busy=true; dirty=false;
+    try{
+      await loadFontsOnce();
+      const pv={...p,fit:p.fit==='split'?'fill':p.fit,images:[showOrig?{...im,ed:null,layers:[],frame:null}:im]};
+      const [c]=await renderSlides(pv,560), cvs=$('#peCv'); if(!cvs){ busy=false; return }
+      cvs.width=c.width; cvs.height=c.height; const x=cvs.getContext('2d'); x.drawImage(c,0,0);
+      const L=im.layers[sel];
+      if(tab==='text'&&L&&!showOrig&&LBOX.get(L)){ const bx=LBOX.get(L), W=c.width,H=c.height; x.save(); x.translate(L.x*W,L.y*H); x.rotate((L.rot||0)*Math.PI/180); x.setLineDash([8,6]); x.lineWidth=2; x.strokeStyle='#fff'; x.shadowColor='rgba(0,0,0,.7)'; x.shadowBlur=3; x.strokeRect(-bx.w/2-6,-bx.h/2-6,bx.w+12,bx.h+12); x.restore() }
+    }catch(e){ console.error(e) }
+    busy=false; if(dirty) draw();
+  }
+  const save=()=>{ clearTimeout(S._pesv); S._pesv=setTimeout(()=>{ if(S.posts.has(p.id)||p.images.length) { try{ savePost(p) }catch(_){} } },600) };
+  const upd=()=>{ draw(); save() };
+  async function getBase(){ if(base) return base; const src=await getImg(im.src); base=cv(78,98); coverDraw(base.getContext('2d'),src,{...im,w:srcDims(src).w,h:srcDims(src).h},78,98); return base }
+  const panel=$('#pePanel',o);
+  async function paintPanel(){
+    const ed=im.ed;
+    if(tab==='looks'){
+      panel.innerHTML=`<div class="looks" id="lk">${LOOKS.map(([k,n])=>`<button class="look" data-k="${k}" aria-pressed="${(ed.look||'none')===k}"><canvas width="78" height="98" data-lc="${k}"></canvas><span>${n}</span></button>`).join('')}</div>
+        <label class="adj"><span>Intensity</span><input type="range" id="lkAmt" min="0" max="100" value="${ed.amt==null?100:ed.amt}"><span class="mono" id="lkAmtV">${ed.amt==null?100:ed.amt}</span></label>
+        <div class="row"><button class="btn sm" id="autoBtn">✦ Auto-enhance</button><button class="btn sm" id="allBtn">Apply look to all photos</button></div>`;
+      const b0=await getBase(); if(!panel.isConnected) return;
+      $$('canvas[data-lc]',panel).forEach(cn=>{ const k=cn.dataset.lc, t=cv(78,98); t.getContext('2d').drawImage(b0,0,0); if(k!=='none') grade(t,edParams({look:k,amt:100})); cn.getContext('2d').drawImage(t,0,0) });
+    } else if(tab==='adjust'){
+      panel.innerHTML=ADJ.map(([k,n,lo])=>{ const v=Math.round((ed.adj[k]||0)*100); return `<label class="adj"><span data-reset="${k}" title="Double-tap to reset">${n}</span><input type="range" data-adj="${k}" min="${lo*100}" max="100" value="${v}"><span class="mono" id="av_${k}">${v}</span></label>` }).join('')+`<div class="row"><button class="btn sm" id="autoBtn">✦ Auto-enhance</button><button class="btn sm ghost" id="adjReset">Reset sliders</button></div>`;
+    } else if(tab==='text'){
+      const L=im.layers[sel], hasBg=L&&['pill','hl','bar','box'].includes(L.fx);
+      panel.innerHTML=`<div class="row small" style="gap:6px;flex-wrap:wrap"><span class="muted">Quick add</span><button class="btn sm" data-q="loc">📍 Location</button><button class="btn sm" data-q="handle">@ Handle</button><button class="btn sm" data-q="exif">⚙ Camera settings</button></div>
+        <div class="tsgal">${TS.map(([n,s],i)=>`<button class="tsb" data-ts="${i}" style="font-family:'${s.font}',sans-serif;font-weight:${s.weight};${s.fx==='pill'||s.fx==='hl'||s.fx==='box'?`background:${hexA(s.bg,s.bga)};color:${s.color}`:'background:#2a2c2e;color:#fff'}">${esc(n)}</button>`).join('')}</div>
+        ${im.layers.length?`<div class="row" style="gap:6px;flex-wrap:wrap">${im.layers.map((l,i)=>`<button class="chip" data-sl="${i}" aria-pressed="${i===sel}">${esc((l.text||'Text').slice(0,18))}</button>`).join('')}</div>`:'<p class="muted small" style="margin:0">Pick a style to add text. Drag it on the photo to place it.</p>'}
+        ${L?`<div class="stack" style="gap:8px"><textarea id="lyT" rows="2" aria-label="Layer text">${esc(L.text)}</textarea>
+          <label class="adj"><span>Size</span><input type="range" id="lySz" min="2" max="30" step=".5" value="${(L.size*100).toFixed(1)}"><span class="mono">${(L.size*100).toFixed(0)}</span></label>
+          <label class="adj"><span>Rotate</span><input type="range" id="lyRot" min="-45" max="45" value="${L.rot||0}"><span class="mono">${L.rot||0}°</span></label>
+          <div class="row small" style="gap:10px;flex-wrap:wrap"><label class="row" style="gap:5px">Text <input type="color" id="lyCol" value="${esc(L.color||'#ffffff')}"></label>${hasBg?`<label class="row" style="gap:5px">Back <input type="color" id="lyBg" value="${esc(L.bg||'#000000')}"></label><label class="row" style="gap:5px">Opacity <input type="range" id="lyBga" min="0" max="100" value="${Math.round((L.bga==null?1:L.bga)*100)}" style="width:80px"></label>`:''}
+            <select id="lyFont" aria-label="Font" class="ovsel">${FONT_LIST.map(f=>`<option ${f===L.font?'selected':''}>${f}</option>`).join('')}</select>
+            <label class="row" style="gap:5px"><input type="checkbox" id="lyUp" ${L.upper?'checked':''}> CAPS</label></div>
+          <div class="row"><button class="btn sm" id="lyCtr">Centre</button><button class="btn sm" id="lyDup">Duplicate</button><button class="btn sm danger ghost" id="lyDel">Delete</button></div></div>`:''}`;
+    } else if(tab==='frame'){
+      const fr=im.frame, b0=await getBase(); if(!panel.isConnected) return;
+      panel.innerHTML=`<div class="looks" id="frs">${FRAMES.map(([k,n])=>`<button class="look" data-fr="${k}" aria-pressed="${(fr.k||'none')===k}"><canvas width="78" height="98" data-fc="${k}"></canvas><span>${n}</span></button>`).join('')}</div>
+        ${fr.k&&fr.k!=='none'&&fr.k!=='film'?`<div class="row small" style="gap:8px">Colour ${['#ffffff','#F8F5EE','#F1ECE2','#E8E6E1','#DCE3D5','#F3DAD5','#14213D','#0b0b0b'].map(c=>`<button class="sw" data-fc2="${c}" aria-pressed="${fr.c===c}" aria-label="Frame colour ${c}" style="background:${c}"></button>`).join('')}<button class="sw auto" data-fc2="" aria-pressed="${!fr.c}" aria-label="Default colour">A</button></div>`:''}
+        ${fr.k==='polaroid'?`<label class="f" for="frCap">Caption <input type="text" id="frCap" maxlength="40" value="${esc(fr.cap||'')}" placeholder="e.g. Sunday, KR Market"></label>`:''}`;
+      $$('canvas[data-fc]',panel).forEach(cn=>{ const t=cv(78,98); t.getContext('2d').drawImage(b0,0,0); const f=frameIt(t,{k:cn.dataset.fc,cap:'Hello'}); cn.getContext('2d').drawImage(f,0,0) });
+    } else {
+      panel.innerHTML=`<div class="row"><button class="btn sm" id="rotL">⟲ 90°</button><button class="btn sm" id="rotR">⟳ 90°</button><button class="btn sm" id="flipB" aria-pressed="${!!ed.flip}">⇋ Flip</button></div>
+        <label class="adj"><span>Straighten</span><input type="range" id="rotS" min="-15" max="15" step=".5" value="${ed.rot||0}"><span class="mono" id="rotV">${(ed.rot||0).toFixed(1)}°</span></label>
+        <p class="muted small" style="margin:0">Straighten zooms in slightly so no empty corners show. Set the focus point on the main screen to choose what stays in the crop.</p>
+        <button class="btn sm ghost" id="geoReset">Reset rotation</button>`;
+    }
+  }
+  const tabs=$('.pe-tabs',o);
+  tabs.onclick=e=>{ const t=e.target.closest('[data-tab]'); if(!t) return; tab=t.dataset.tab; $$('[data-tab]',tabs).forEach(x=>x.setAttribute('aria-selected',x===t)); paintPanel(); draw() };
+  $('#peCancel',o).onclick=cancel; $('#peDone',o).onclick=done;
+  $('#peReset',o).onclick=()=>{ im.ed={look:'none',amt:100,adj:{},rot:0,flip:0,q:0}; im.layers=[]; im.frame={k:'none'}; sel=-1; paintPanel(); upd() };
+  const bf=$('#peBefore',o), setB=v=>{ showOrig=v; bf.setAttribute('aria-pressed',v); draw() };
+  bf.onpointerdown=()=>setB(true); bf.onpointerup=bf.onpointerleave=bf.onpointercancel=()=>{ if(showOrig) setB(false) };
+  bf.onkeydown=e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); setB(true) } }; bf.onkeyup=()=>{ if(showOrig) setB(false) };
+  const addLayer=(s,text)=>{ const L={id:newId(),text,font:s.font,weight:s.weight,size:s.size,color:s.color,fx:s.fx,bg:s.bg,bga:s.bga,upper:s.upper||0,spacing:s.spacing||0,x:.5,y:s.y||.5,rot:0}; im.layers.push(L); sel=im.layers.length-1; paintPanel(); upd() };
+  panel.oninput=e=>{
+    const t=e.target, ed=im.ed, L=im.layers[sel];
+    if(t.dataset.adj){ const k=t.dataset.adj; ed.adj[k]=+t.value/100; $('#av_'+k).textContent=t.value; upd() }
+    else if(t.id==='lkAmt'){ ed.amt=+t.value; $('#lkAmtV').textContent=t.value; upd() }
+    else if(t.id==='rotS'){ ed.rot=+t.value; $('#rotV').textContent=(+t.value).toFixed(1)+'°'; upd() }
+    else if(L){
+      if(t.id==='lyT'){ L.text=t.value; upd() } else if(t.id==='lySz'){ L.size=+t.value/100; upd() } else if(t.id==='lyRot'){ L.rot=+t.value; upd() }
+      else if(t.id==='lyCol'){ L.color=t.value; upd() } else if(t.id==='lyBg'){ L.bg=t.value; upd() } else if(t.id==='lyBga'){ L.bga=+t.value/100; upd() }
+    }
+    if(t.id==='frCap'){ im.frame.cap=t.value; upd() }
+  };
+  panel.onchange=e=>{ const t=e.target, L=im.layers[sel]; if(!L) return; if(t.id==='lyFont'){ L.font=t.value; upd() } else if(t.id==='lyUp'){ L.upper=t.checked?1:0; upd() } else if(t.id==='lySz'||t.id==='lyRot') paintPanel() };
+  panel.ondblclick=e=>{ const r=e.target.closest('[data-reset]'); if(r){ delete im.ed.adj[r.dataset.reset]; paintPanel(); upd() } };
+  panel.onclick=async e=>{
+    const t=e.target, ed=im.ed, q=id=>t.closest(id);
+    const lk=q('[data-k]'); if(lk){ ed.look=lk.dataset.k; if(ed.look!=='none'&&!ed.amt) ed.amt=100; paintPanel(); upd(); return }
+    const tsb=q('[data-ts]'); if(tsb){ const [n,s]=TS[+tsb.dataset.ts]; addLayer(s,n==='Highlight'||n==='Pill'||n==='Dark pill'?'Your text':n==='Stamp'?(S.settings.handle?'@'+S.settings.handle:'Your text'):n==='Lower bar'?(p.location||'Add a caption here'):'Your title'); return }
+    const qa=q('[data-q]'); if(qa){ const k=qa.dataset.q; if(k==='loc') addLayer(TS[7][1],p.location||'Location'); else if(k==='handle') addLayer({...TS[10][1],y:.95},S.settings.handle?'@'+S.settings.handle:'@yourhandle'); else addLayer({...TS[10][1],y:.94},exifParts(im.exif).slice(0,4).join('  ·  ')||'35mm · f/2.8 · 1/250 · ISO 200'); return }
+    const sl=q('[data-sl]'); if(sl){ sel=+sl.dataset.sl; paintPanel(); draw(); return }
+    const fr=q('[data-fr]'); if(fr){ im.frame={...im.frame,k:fr.dataset.fr}; if(!im.frame.k) im.frame.k='none'; paintPanel(); upd(); return }
+    const fc=q('[data-fc2]'); if(fc){ if(fc.dataset.fc2) im.frame.c=fc.dataset.fc2; else delete im.frame.c; paintPanel(); upd(); return }
+    const L=im.layers[sel];
+    switch(t.id){
+      case 'autoBtn': await autoEnhance(); break;
+      case 'allBtn': for(const o2 of p.images){ if(o2===im) continue; o2.ed=o2.ed||{look:'none',amt:100,adj:{},rot:0,flip:0,q:0}; o2.ed.look=ed.look; o2.ed.amt=ed.amt; o2.ed.adj=JSON.parse(JSON.stringify(ed.adj)); if(edNeutral(o2.ed)) delete o2.ed } toast('Look applied to all photos'); save(); break;
+      case 'adjReset': ed.adj={}; paintPanel(); upd(); break;
+      case 'rotL': ed.q=((ed.q||0)+3)%4; upd(); break;
+      case 'rotR': ed.q=((ed.q||0)+1)%4; upd(); break;
+      case 'flipB': ed.flip=ed.flip?0:1; paintPanel(); upd(); break;
+      case 'geoReset': ed.rot=0; ed.q=0; ed.flip=0; paintPanel(); upd(); break;
+      case 'lyCtr': if(L){ L.x=.5; upd() } break;
+      case 'lyDup': if(L){ im.layers.push({...L,id:newId(),y:Math.min(.95,L.y+.08)}); sel=im.layers.length-1; paintPanel(); upd() } break;
+      case 'lyDel': if(L){ im.layers.splice(sel,1); sel=-1; paintPanel(); upd() } break;
+    }
+  };
+  async function autoEnhance(){
+    const src=await getImg(im.src), t=cv(64,64), x=t.getContext('2d'); x.drawImage(src,0,0,64,64);
+    const d=x.getImageData(0,0,64,64).data, ls=[]; for(let i=0;i<d.length;i+=4) ls.push((.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255);
+    ls.sort((a,b)=>a-b); const mean=ls.reduce((a,b)=>a+b,0)/ls.length, p5=ls[Math.floor(ls.length*.05)], p95=ls[Math.floor(ls.length*.95)];
+    const a=im.ed.adj; a.exposure=+clamp((.46-mean)*1.6,-.5,.5).toFixed(2); a.contrast=+clamp((.78-(p95-p5))*.7,0,.25).toFixed(2);
+    a.shadows=p5<.07?.2:0; a.highlights=p95>.95?-.2:0; a.vibrance=.15; a.sharpen=.15;
+    toast('Auto-enhanced. Fine-tune in Adjust.'); paintPanel(); upd();
+  }
+  /* drag text on the photo */
+  const stage=$('#peCv',o); let drag=null;
+  stage.onpointerdown=e=>{
+    if(tab!=='text') return; const r=stage.getBoundingClientRect(), W=stage.width, H=stage.height, mx=(e.clientX-r.left)/r.width*W, my=(e.clientY-r.top)/r.height*H;
+    let hit=-1; for(let i=im.layers.length-1;i>=0;i--){ const L=im.layers[i], bx=LBOX.get(L); if(!bx) continue; const a=-(L.rot||0)*Math.PI/180, dx=mx-L.x*W, dy=my-L.y*H, rx=dx*Math.cos(a)-dy*Math.sin(a), ry=dx*Math.sin(a)+dy*Math.cos(a); if(Math.abs(rx)<=bx.w/2+24&&Math.abs(ry)<=bx.h/2+24){ hit=i; break } }
+    if(hit<0){ if(sel>=0){ sel=-1; paintPanel(); draw() } return }
+    if(hit!==sel){ sel=hit; paintPanel() } const L=im.layers[sel]; drag={mx,my,x:L.x,y:L.y,W,H,r}; stage.setPointerCapture(e.pointerId); draw();
+  };
+  stage.onpointermove=e=>{ if(!drag) return; const L=im.layers[sel]; const mx=(e.clientX-drag.r.left)/drag.r.width*drag.W, my=(e.clientY-drag.r.top)/drag.r.height*drag.H; L.x=clamp(drag.x+(mx-drag.mx)/drag.W,.02,.98); L.y=clamp(drag.y+(my-drag.my)/drag.H,.02,.98); draw() };
+  stage.onpointerup=stage.onpointercancel=()=>{ if(drag){ drag=null; save() } };
+  paintPanel(); draw();
+}
+/* text carousel themes */
+const THEMES=[
+ ['','Workspace',null],
+ ['ink','Ink & amber',{bg:'#0E0F10',fg:'#FFFFFF',ac:'#F5A623',font:'Outfit'}],
+ ['paper','Paper',{bg:'#F4EFE6',fg:'#1B1A17',ac:'#C2302A',font:'Playfair Display'}],
+ ['editorial','Editorial',{bg:'#FFFFFF',fg:'#111111',ac:'#111111',font:'DM Serif Display',fw:400,deco:'edge'}],
+ ['sunset','Sunset',{g:['#FF5E62','#FF9966'],fg:'#FFFFFF',ac:'#FFFFFF',font:'Outfit'}],
+ ['ocean','Ocean',{g:['#0F2027','#2C5364'],fg:'#FFFFFF',ac:'#7FDBFF',font:'Space Grotesk'}],
+ ['forest','Forest',{bg:'#16251C',fg:'#EAF2E3',ac:'#9BD66B',font:'Space Grotesk'}],
+ ['blush','Blush',{bg:'#F6DDD8',fg:'#3A1F1B',ac:'#D6455D',font:'DM Serif Display',fw:400}],
+ ['mono','Terminal',{bg:'#0B0B0B',fg:'#E8E8E8',ac:'#00FF9C',font:'JetBrains Mono',deco:'grid'}],
+ ['bold','Bold yellow',{bg:'#FFE14D',fg:'#111111',ac:'#111111',font:'Archivo Black',fw:400}],
+ ['neo','Neo pop',{bg:'#F2F0E6',fg:'#111111',ac:'#FF4F9A',font:'Space Grotesk',deco:'frame'}],
+ ['midnight','Midnight',{g:['#141E30','#243B55'],fg:'#FFFFFF',ac:'#F5C46B',font:'Playfair Display'}],
+ ['cream','Cream & sage',{bg:'#EFEBDD',fg:'#2B3A2F',ac:'#7A9A6B',font:'DM Serif Display',fw:400,deco:'frame'}],
+ ['pop','Electric',{bg:'#3B2BEE',fg:'#FFFFFF',ac:'#FFE14D',font:'Outfit',deco:'dots'}],
+];
+function themeBg(x,W,H,th,col){
+  if(th&&th.g){ const g=x.createLinearGradient(0,0,W*.4,H); g.addColorStop(0,th.g[0]); g.addColorStop(1,th.g[1]); x.fillStyle=g } else x.fillStyle=col.bg;
+  x.fillRect(0,0,W,H); if(!th) return;
+  if(th.deco==='grid'){ x.strokeStyle=hexA(col.fg,.07); x.lineWidth=1; const s=W/12; for(let i=1;i<12;i++){ x.beginPath(); x.moveTo(i*s,0); x.lineTo(i*s,H); x.stroke() } for(let j=1;j<H/s;j++){ x.beginPath(); x.moveTo(0,j*s); x.lineTo(W,j*s); x.stroke() } }
+  else if(th.deco==='dots'){ x.fillStyle=hexA(col.fg,.13); const s=W/16; for(let i=0;i<=16;i++) for(let j=0;j<=H/s;j++){ x.beginPath(); x.arc(i*s,j*s,W*.0035,0,7); x.fill() } }
+  else if(th.deco==='frame'){ x.strokeStyle=col.accent; x.lineWidth=W*.006; x.strokeRect(W*.035,W*.035,W*.93,H-W*.07) }
+  else if(th.deco==='edge'){ x.fillStyle=col.accent; x.fillRect(0,0,W*.018,H) }
+}
+/* reels: new templates */
+const REEL_NEW={
+ slide(x,W,H,t,b,list,P,sps){
+  const n=list.length, i=Math.min(n-1,Math.floor(t/sps)), lt=t-i*sps, xf=Math.min(.4,sps*.35), f=clamp(lt/sps,0,1);
+  const drift=(it,ff)=>drawPhoto(x,W,H,it,1.03+.05*ff,0,0,b.fit);
+  if(i>0&&lt<xf){ const e=ease(lt/xf); x.save(); x.translate(-W*e,0); drift(list[i-1],1); x.restore(); x.save(); x.translate(W*(1-e),0); drift(list[i],f); x.restore() }
+  else drift(list[i],f);
+ },
+ polaroid(x,W,H,t,b,list,P,sps){
+  const n=list.length, i=Math.min(n-1,Math.floor(t/sps)), lt=t-i*sps, g=x.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#E9E1D0'); g.addColorStop(1,'#D8CEB8'); x.fillStyle=g; x.fillRect(0,0,W,H);
+  const cw=W*.76, ch=cw*1.2, m=cw*.06, mb=cw*.2;
+  for(let j=Math.max(0,i-3);j<=i;j++){
+    const r=(((j*53)%9)-4)*.012, ox=(((j*37)%7)-3)*W*.012, oy=(((j*29)%5)-2)*H*.01, e=j===i?ease(clamp(lt/.5,0,1)):1;
+    x.save(); x.translate(W/2+ox,H*.48+oy-(1-e)*H*.9); x.rotate(r+(1-e)*.25);
+    x.shadowColor='rgba(0,0,0,.35)'; x.shadowBlur=W*.03; x.shadowOffsetY=W*.012; x.fillStyle='#FBF9F3'; x.fillRect(-cw/2,-ch/2,cw,ch); x.shadowColor='transparent';
+    x.beginPath(); x.rect(-cw/2+m,-ch/2+m,cw-2*m,ch-m-mb); x.clip(); x.translate(-cw/2+m,-ch/2+m);
+    drawPhoto(x,cw-2*m,ch-m-mb,list[j],1+.04*(j===i?clamp(lt/sps,0,1):1),0,0,'fill'); x.restore();
+  }
+ },
+ film(x,W,H,t,b,list,P,sps){
+  const n=list.length, u=t/sps, i0=Math.min(n-1,Math.floor(u)), fr=u-i0, pos=i0+(i0<n-1?ease(clamp((fr-.55)/.45,0,1)):0);
+  x.fillStyle='#0b0b0c'; x.fillRect(0,0,W,H);
+  const fw=W*.66, fh=fw*1.28, pitch=fh+W*.06, sx=(W-fw)/2;
+  x.fillStyle='#17181a'; x.fillRect(sx-W*.11,0,fw+W*.22,H);
+  const hs=W*.07, hh=W*.036, off=(((pos*pitch)%hs)+hs)%hs; x.fillStyle='#d9d5c8';
+  for(let y=-hs;y<H+hs;y+=hs){ const yy=y-off; rrect(x,sx-W*.075,yy,W*.03,hh,hh*.25); x.fill(); rrect(x,sx+fw+W*.045,yy,W*.03,hh,hh*.25); x.fill() }
+  for(let j=Math.max(0,Math.floor(pos)-1);j<=Math.min(n-1,Math.ceil(pos)+1);j++){
+    const y0=H/2+(j-pos)*pitch-fh/2;
+    x.save(); x.beginPath(); x.rect(sx,y0,fw,fh); x.clip(); x.translate(sx,y0); drawPhoto(x,fw,fh,list[j],1.02,0,0,'fill'); x.restore();
+    x.fillStyle='#F2A33A'; x.font=`500 ${W*.026}px "JetBrains Mono", monospace`; x.textAlign='left'; x.textBaseline='top'; x.fillText(`${j+1}A  ▸`,sx,y0+fh+W*.012);
+  }
+  x.textAlign='start';
+ },
+ flash(x,W,H,t,b,list,P,sps){
+  const n=list.length, i=Math.min(n-1,Math.floor(t/sps)), lt=t-i*sps, k=ease(clamp(lt/.28,0,1)), sh=lt<.14?Math.sin(lt*70)*(1-lt/.14)*.9:0;
+  drawPhoto(x,W,H,list[i],1.16-.14*k+.02*lt/sps,sh,-sh*.5,b.fit);
+  if(lt<.12){ x.fillStyle=`rgba(255,255,255,${(1-lt/.12)*.75})`; x.fillRect(0,0,W,H) }
+ },
+ stack(x,W,H,t,b,list,P,sps){
+  const n=list.length, i=Math.min(n-1,Math.floor(t/sps)), f=clamp((t-i*sps)/sps,0,1), h=H/2, j=(i+Math.max(1,Math.floor(n/2)))%n, gp=W*.004;
+  x.save(); x.beginPath(); x.rect(0,0,W,h-gp); x.clip(); drawPhoto(x,W,h,list[i],1.05+.05*f,-(f*2-1)*.7,0,'fill'); x.restore();
+  x.save(); x.translate(0,h+gp); x.beginPath(); x.rect(0,0,W,h-gp); x.clip(); drawPhoto(x,W,h,list[j],1.05+.05*(1-f),(f*2-1)*.7,0,'fill'); x.restore();
+  x.fillStyle='#fff'; x.fillRect(0,h-gp,W,gp*2);
+ },
+};
 
 /* ---------- AI ---------- */
 function recentHooks(){ return wsPosts().filter(x=>x.caption&&x.id!==D().id).sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,4).map(x=>x.caption.split('\n')[0]) }
@@ -1708,12 +2212,12 @@ const storyPrompt=(p,labels)=>`${studioCtx(p,labels)}
 What they want from the reel: ${p.reelNotes||'(not said)'}
 
 TASK: storyboard for a reel built from these stills
-The in-app reel builder offers these templates: dump (fast cuts, small punch-in), kenburns (slow push and drift with crossfades), pan (one wide photo panned left to right), beforeafter (pairs: raw then edited, wipe reveal), settings (each photo with camera settings typing on).
+The in-app reel builder offers these templates: dump (fast cuts, small punch-in), kenburns (slow push and drift with crossfades), pan (one wide photo panned left to right), beforeafter (pairs: raw then edited, wipe reveal), settings (each photo with camera settings typing on), slide (push transitions), polaroid (polaroids dropping onto a desk), film (vertical film strip), flash (beat cuts with a flash), stack (split screen of two photos).
 Plan the shot order using only the attached slides, each slide at most once ("slide" is the 1-based slide number, not the image number above). Give 4 to 12 shots, total 8 to 20 seconds. For each shot: seconds, the camera move or punch-in, the transition into the next shot (hard cut, crossfade, whip, match cut, wipe), and short on-screen text (at most 7 words, empty if none). The first shot's text is the hook for the first 2 seconds. Add one "note" per shot on why it sits there (pacing, contrast, payoff).
 Pick the closest "template", "fit" ("fill" crops to 9:16, "frame" keeps the whole photo on a blurred background), an "endText" of at most 5 words and an "audioMood" (mood and tempo, no song names).
 ${STUDIO_RULES}
 Reply with only this JSON:
-{"title":"","template":"dump|kenburns|pan|beforeafter|settings","fit":"fill|frame","endText":"","audioMood":"","shots":[{"slide":1,"seconds":1.5,"move":"","transition":"","text":"","note":""}]}`;
+{"title":"","template":"dump|kenburns|pan|beforeafter|settings|slide|polaroid|film|flash|stack","fit":"fill|frame","endText":"","audioMood":"","shots":[{"slide":1,"seconds":1.5,"move":"","transition":"","text":"","note":""}]}`;
 const trendPrompt=(p,labels)=>{ const b=p.reelBuild; return `${studioCtx(p,labels)}
 ${b?`Built in the app as: template ${b.template}, hook "${b.hook||'(none)'}", end text "${b.endText||'(none)'}".`:''}
 Reel description from the creator: ${p.trendNotes||'(none; judge from the attached frames and notes)'}
@@ -2472,9 +2976,11 @@ function qItem(p,queued){
 }
 
 /* ---------- reels: renderer ---------- */
-const TEMPLATES=[['dump','Photo dump'],['kenburns','Slow pans'],['pan','Panorama pan'],['beforeafter','Before / after'],['settings','Settings reveal']];
+const TEMPLATES=[['dump','Photo dump'],['kenburns','Slow pans'],['pan','Panorama pan'],['beforeafter','Before / after'],['settings','Settings reveal'],['slide','Push slide'],['polaroid','Polaroids'],['film','Film strip'],['flash','Flash cuts'],['stack','Split screen']];
 const TPL_KEYS=TEMPLATES.map(t=>t[0]);
+const NEWHELP={slide:'Each photo pushes the last one off the screen. Clean and modern; good for 4 to 10 photos.',polaroid:'Polaroids drop onto a paper desk one by one. Warm and nostalgic; great for trips and people.',film:'A vertical film strip ticks from frame to frame. Pair it with the Warm film or Mono look.',flash:'Hard beat cuts with a camera flash and a shake. High energy, best with a BPM set.',stack:'Two photos stacked, moving in opposite directions. Shows off pairs and details.'};
 const TPL_HELP={dump:'Quick cuts, one photo per beat with a small punch-in. Best with 6+ photos.',kenburns:'Slow push and drift with soft crossfades. Calm, cinematic; good for 3 to 8 photos.',pan:'One wide photo, panned left to right. Made for panoramas.',beforeafter:'Slides in pairs: raw first, edited second, revealed with a wipe. Put the RAW export before the final.',settings:'Each photo with its camera settings typing on. Photographers love it; it invites "what lens?" comments.'};
+Object.assign(TPL_HELP,NEWHELP);
 function defaultBuild(p){
   const one=p.images.length===1, wide=one&&p.images[0].w/p.images[0].h>1.6;
   return {template:wide?'pan':one?'kenburns':p.images.length>5?'dump':'kenburns',fit:'fill',sps:p.images.length>5?0.8:2,bpm:'',beats:2,hook:'',endText:S.settings.handle?'@'+S.settings.handle:'',order:p.images.map((_,i)=>i+1)};
@@ -2495,8 +3001,8 @@ function reelPlan(b,n){
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const blurCache=new Map();
 function blurBg(it){
-  let c=blurCache.get(it.im.src); if(c) return c;
-  c=cv(27,48); coverDraw(c.getContext('2d'),it.img,{...it.im,fx:.5,fy:.5},27,48); blurCache.set(it.im.src,c); return c;
+  const kk=it.im.src+'|'+(it.key||''); let c=blurCache.get(kk); if(c) return c;
+  c=cv(27,48); coverDraw(c.getContext('2d'),it.img,{...it.im,fx:.5,fy:.5},27,48); blurCache.set(kk,c); return c;
 }
 function drawPhoto(x,W,H,it,scale,px,py,fit,alpha=1){
   const {img,im}=it; x.save(); x.globalAlpha=alpha;
@@ -2511,23 +3017,31 @@ function drawPhoto(x,W,H,it,scale,px,py,fit,alpha=1){
   x.restore();
 }
 function rrect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+let TSTYLE='pill';
 function textBox(x,W,H,text,cy,size,mono,alpha=1){
   if(!text||alpha<=0) return;
-  const fs=size*W/1080; x.save(); x.globalAlpha=alpha;
-  x.font=mono?`500 ${fs}px "JetBrains Mono", monospace`:`700 ${fs}px Manrope, system-ui, sans-serif`;
+  const st=mono?'pill':TSTYLE, fs=size*W/1080*(st==='bold'||st==='outline'?1.2:st==='minimal'?.8:1);
+  x.save(); x.globalAlpha=alpha;
+  const fam=mono?'"JetBrains Mono", monospace':st==='serif'?'"Playfair Display", serif':st==='bold'||st==='outline'?'"Archivo Black", sans-serif':st==='minimal'?'"Space Grotesk", sans-serif':'Manrope, system-ui, sans-serif';
+  x.font=`${mono?500:(st==='bold'||st==='outline')?400:700} ${fs}px ${fam}`;
+  if(st==='minimal'&&x.letterSpacing!==undefined) x.letterSpacing=(fs*.14)+'px';
+  const T=(st==='minimal'||st==='bold')&&!mono?String(text).toUpperCase():String(text);
   const maxW=W*.8, lines=[]; let line='';
-  for(const w of String(text).split(/\s+/)){ const t=line?line+' '+w:w; if(x.measureText(t).width>maxW&&line){lines.push(line);line=w} else line=t }
+  for(const w of T.split(/\s+/)){ const t=line?line+' '+w:w; if(x.measureText(t).width>maxW&&line){lines.push(line);line=w} else line=t }
   if(line) lines.push(line);
   const lh=fs*1.25, bh=lines.length*lh+fs*.8, bw=Math.max(...lines.map(l=>x.measureText(l).width))+fs*1.2, top=cy-bh/2;
-  x.fillStyle='rgba(0,0,0,.55)'; rrect(x,(W-bw)/2,top,bw,bh,fs*.35); x.fill();
-  x.fillStyle='#fff'; x.textAlign='center'; x.textBaseline='middle';
-  lines.forEach((l,j)=>x.fillText(l,W/2,top+fs*.4+lh*(j+.5)));
+  x.textAlign='center'; x.textBaseline='middle';
+  if(st==='pill'){ x.fillStyle='rgba(0,0,0,.55)'; rrect(x,(W-bw)/2,top,bw,bh,fs*.35); x.fill(); x.fillStyle='#fff' }
+  else { x.fillStyle='#fff'; x.shadowColor='rgba(0,0,0,.6)'; x.shadowBlur=fs*.25; x.shadowOffsetY=fs*.05; x.lineJoin='round'; x.lineWidth=fs*.14; x.strokeStyle='#000' }
+  lines.forEach((l,j)=>{ const yy=top+fs*.4+lh*(j+.5); if(st==='outline'){ x.strokeText(l,W/2,yy) } x.fillText(l,W/2,yy) });
   x.restore();
 }
 function drawReel(x,W,H,t,b,list){
+  TSTYLE=b.tstyle||'pill';
   x.fillStyle='#000'; x.fillRect(0,0,W,H);
   const n=list.length; if(!n) return; const P=reelPlan(b,n), sps=P.sps;
-  if(b.template==='pan'){
+  if(REEL_NEW[b.template]){ REEL_NEW[b.template](x,W,H,t,b,list,P,sps) }
+  else if(b.template==='pan'){
     const {img,im}=list[0], p=ease(clamp(t/P.total,0,1));
     let sc=H/im.h, dw=im.w*sc, dh=H; if(dw<W*1.3){ sc=W*1.3/im.w; dw=W*1.3; dh=im.h*sc }
     x.drawImage(img,-(dw-W)*p,(H-dh)/2,dw,dh);
@@ -2555,8 +3069,9 @@ function drawReel(x,W,H,t,b,list){
   if(b.endText&&t>P.total-1.6) textBox(x,W,H,b.endText,H*.5,52,false,clamp((t-(P.total-1.6))/.25,0,1));
 }
 async function reelList(){
-  const p=D(), b=B();
-  return Promise.all(b.order.map(async nn=>{const im=p.images[nn-1]; return {im,img:await getImg(im.src)}}));
+  const p=D(), b=B(); await loadFontsOnce();
+  const extra=b.look&&b.look!=='none'?{look:b.look,amt:100}:null;
+  return Promise.all(b.order.map(async nn=>{const im0=p.images[nn-1], o=await imgFor(im0,2000,extra); return {im:o.im,img:o.src,key:extra?extra.look:''}}));
 }
 async function encodeReel(b,list,onProg){
   const W=1080,H=1920,fps=30, total=reelPlan(b,list.length).total, N=Math.ceil(total*fps);
@@ -2656,12 +3171,13 @@ This tool renders reels from the stills automatically with these templates:
 - pan: one wide photo panned left to right
 - beforeafter: slides in pairs, first is before (raw), second is after (edited), wipe reveal
 - settings: each photo with its camera settings typing on
+- slide: push transitions, polaroid: polaroids drop onto a desk, film: vertical film strip, flash: beat cuts with a camera flash, stack: split screen with two photos
 
 Give 3 clearly different concepts. At least 2 must be buildable now with the templates and the existing slides. The third may need extra filming (behind the scenes, POV walk, phone vs camera and so on); then set "template": "none" and list what to film in "needsFilming".
 Hooks must work as on-screen text in the first 2 seconds, at most 7 words, specific to these photos (no "wait for it").
 
 Reply with only JSON:
-{"concepts":[{"name":"","template":"dump|kenburns|pan|beforeafter|settings|none","why":"one line on why this suits these photos","hook":"","endText":"at most 5 words, may use the handle","order":[1,2,3],"secondsPerSlide":1.5,"fit":"fill|frame","timeline":[{"at":"0-2s","shot":"","text":""}],"audioMood":"mood and BPM range, no song names","captionHook":"","needsFilming":[]}]}
+{"concepts":[{"name":"","template":"dump|kenburns|pan|beforeafter|settings|slide|polaroid|film|flash|stack|none","why":"one line on why this suits these photos","hook":"","endText":"at most 5 words, may use the handle","order":[1,2,3],"secondsPerSlide":1.5,"fit":"fill|frame","timeline":[{"at":"0-2s","shot":"","text":""}],"audioMood":"mood and BPM range, no song names","captionHook":"","needsFilming":[]}]}
 Notes: "order" uses 1-based slide numbers, strongest first frame first. "fit": "frame" keeps the whole photo on a blurred background (better for landscape photos); "fill" crops to 9:16. Timeline has 3 to 6 rows.`;
 }
 async function runIdeas(){
@@ -2712,6 +3228,8 @@ function paintBuilder(){
     <div class="row">${seg('tplSeg',TEMPLATES,b.template)}</div>
     <p class="muted small" style="margin:0">${TPL_HELP[b.template]}</p>
     <div class="row">${seg('fitSeg2',[['fill','Fill screen'],['frame','Whole photo']],b.fit)}</div>
+    <div class="row small" style="gap:8px"><label class="row" style="gap:6px">Look <select id="rLook" class="ovsel">${LOOKS.map(([k,n])=>`<option value="${k}" ${(b.look||'none')===k?'selected':''}>${n}</option>`).join('')}</select></label><span class="muted">Applies to every photo in the reel</span></div>
+    <div class="row small" style="gap:8px">Text style ${seg('tsSeg',[['pill','Pill'],['bold','Bold'],['outline','Outline'],['serif','Serif'],['minimal','Minimal']],b.tstyle||'pill')}</div>
     <label class="small row" style="gap:8px">${b.template==='pan'?'Speed':'Each photo'} <input type="range" id="spsR" min="0.3" max="4" step="0.1" value="${b.sps}" style="width:130px"> <span class="mono" id="spsV">${(+b.sps).toFixed(1)}s</span></label>
     <div class="row small" style="gap:6px">Match a song: <input type="number" id="bpmIn" min="50" max="200" placeholder="BPM" value="${esc(b.bpm)}" style="width:84px"> cut every ${seg('beatSeg',[['1','1'],['2','2'],['4','4']],b.beats||2)} beats</div>
     <label class="f" for="hookIn">Hook text <span class="hint">First 2.5 seconds. Under 7 words.</span><input type="text" id="hookIn" value="${esc(b.hook)}" placeholder="e.g. One street, five minutes, 50mm"></label>
@@ -2730,6 +3248,8 @@ function paintBuilder(){
   const re=()=>{savePost(p);paintBuilder()};
   $('#tplSeg').onclick=e=>{const v=e.target.dataset.v;if(v){b.template=v;re()}};
   $('#fitSeg2').onclick=e=>{const v=e.target.dataset.v;if(v){b.fit=v;re()}};
+  $('#rLook').onchange=e=>{b.look=e.target.value;re()};
+  $('#tsSeg').onclick=e=>{const v=e.target.dataset.v;if(v){b.tstyle=v;re()}};
   $('#spsR').oninput=e=>{b.sps=+e.target.value;b.bpm='';$('#bpmIn').value='';$('#spsV').textContent=b.sps.toFixed(1)+'s';clearTimeout(S._st);S._st=setTimeout(()=>{savePost(p);startPreview()},120)};
   $('#spsR').onchange=re;
   const applyBpm=()=>{const bpm=+b.bpm; if(bpm>=50&&bpm<=200){ b.sps=+(60/bpm*(+b.beats||2)).toFixed(3); re() }};

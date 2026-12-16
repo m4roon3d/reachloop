@@ -102,3 +102,8 @@ External code: [`mp4-muxer`](https://github.com/Vanilagy/mp4-muxer) 5.2.2 from j
 1. ~~Installable web app (PWA): manifest, offline shell, home-screen icon~~ (done); push reminders at posting times
 2. ~~AI in the phone app~~ (done, via Gemini); sync between devices and image storage
 3. Instagram Graph API: pull Insights automatically; optionally publish posts
+
+- **Photo editor**: 16 looks with intensity, 12 adjustment sliders plus auto-enhance, text and handle layers (12 font styles, drag to place), 7 frames (polaroid, film strip, gallery and more), rotate and straighten. Non-destructive, before/after hold.
+- **Layout templates**: 14 collage layouts (grids, hero, polaroid, film strip, diagonal) with background, gap and corner controls.
+- **Carousel themes**: 14 text-carousel themes with fonts, gradients and decorations.
+- **Reels**: 5 more templates (push slide, polaroids, film strip, flash cuts, split screen), a colour look for the whole reel and 5 text styles.
