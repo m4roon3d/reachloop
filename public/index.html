@@ -870,6 +870,7 @@ function renderEditor(m){
       <div class="card stack">
         <div class="row" style="justify-content:space-between"><h3>Ready to post</h3><label class="small row" style="gap:6px"><input type="checkbox" id="gearT" ${S.settings.gearLine?'checked':''}> Add camera line</label></div>
         <div class="final" id="final"></div>
+        <div id="igBox" class="stack"></div>
         <div class="row">
           <button class="btn primary" id="copyBtn">Copy caption</button>
           <button class="btn" id="saveImgs">Save images</button>
@@ -1165,6 +1166,54 @@ function paintFinal(){
   const cc=$('#capCount'); if(cc){ cc.textContent=`${t.length}/2200 characters`; cc.classList.toggle('over',t.length>2200) }
   const hc=$('#hookCount'); if(hc){ const first=(p.caption||'').split('\n')[0]; hc.textContent=first?`hook ${first.length} chars`:''; hc.classList.toggle('over',first.length>125) }
   clearTimeout(S._rt); S._rt=setTimeout(paintReach,250);
+  paintIG();
+}
+
+/* one-tap hand-off to Instagram: caption copied, slides in order, share sheet */
+function igSig(p){ return JSON.stringify([thumbKey(p),finalCaption(p),p.format]) }
+async function igPrepare(){
+  const p=D(); if(!p.images.length){ toast('Add a photo first'); return }
+  const t=finalCaption(p); let capOk=false;
+  if(t){ try{ await navigator.clipboard.writeText(t); capOk=true }catch(_){} }
+  S.igBusy=true; paintIG();
+  try{
+    const base=(S.settings.handle||'post')+'_'+new Date().toISOString().slice(0,10); let files, urls=[], video=false;
+    if(p.format==='reel'&&S.reelOut&&S.reelOut.pid===p.id){ video=true; files=[new File([S.reelOut.blob],`${base}.${S.reelOut.ext}`,{type:S.reelOut.blob.type||'video/mp4'})] }
+    else {
+      const cs=await renderSlides(p,1080), blobs=await Promise.all(cs.map(c=>new Promise(r=>c.toBlob(r,'image/jpeg',.95))));
+      files=blobs.map((b,i)=>new File([b],`${base}_${String(i+1).padStart(2,'0')}.jpg`,{type:'image/jpeg'})); urls=blobs.map(b=>URL.createObjectURL(b));
+    }
+    S.ig={pid:p.id,sig:igSig(p),files,urls,capOk,video};
+  }catch(e){ console.error(e); toast('Could not prepare the slides') }
+  S.igBusy=false; paintIG();
+}
+function paintIG(){
+  const b=$('#igBox'); if(!b) return; const p=D();
+  if(!p.images.length){ b.innerHTML=''; return }
+  const g=S.ig&&S.ig.pid===p.id?S.ig:null, fresh=g&&g.sig===igSig(p);
+  const needMp4=p.format==='reel'&&!(S.reelOut&&S.reelOut.pid===p.id);
+  let h;
+  if(S.igBusy) h='<div class="aiwait"><span class="spin"></span>Getting your post ready…</div>';
+  else if(needMp4) h='<p class="small" style="margin:0">This post is a Reel. Make the MP4 in the Reels tab first, then come back and tap this.</p>';
+  else if(!fresh){
+    h=`<button class="btn primary" id="igPrep" type="button">${g?'Changed since last time: prepare again':'Post to Instagram'}</button><p class="muted small" style="margin:0">Copies your caption and gets ${p.images.length>1?'all '+p.images.length+' slides':'the photo'} ready in this order, then opens your phone's share sheet.</p>`;
+  } else {
+    const can=canShareFiles(g.files), n=g.files.length;
+    h=`<div class="stack" style="gap:8px"><div class="small"><strong>Ready.</strong> ${g.capOk?'✓ Caption copied.':'⚠ Caption not copied: use Copy caption.'} ✓ ${g.video?'Reel video':n>1?n+' slides in this order':'Photo'} ${g.video?'':'(file names are numbered)'}</div>
+      ${g.urls.length?`<div class="saved-imgs">${g.urls.map((u,i)=>`<div style="position:relative"><img src="${u}" alt="Slide ${i+1}"><span class="n" style="position:absolute;left:4px;top:4px;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 6px;font:700 11px/18px var(--mono)">${i+1}</span></div>`).join('')}</div>`:''}
+      ${can?`<button class="btn primary" id="igShare" type="button">Open share sheet → Instagram</button>`:`<button class="btn primary" id="igDl" type="button">Download ${n>1?n+' files':'file'}</button>`}
+      <ol class="small" style="margin:0;padding-left:20px"><li>${can?'Pick <strong>Instagram</strong>, then <strong>Feed</strong>'+(g.video?' (or Reels)':'')+'.':'Add the files to your phone, then open Instagram → + → Post.'}</li>${n>1?'<li>All '+n+' slides arrive together as one carousel, in this order. If Instagram shows only one, tap the stacked-squares icon and select them in 1, 2, 3 order.</li>':''}<li>On the last screen, paste the caption (long-press the caption box → Paste).</li></ol>
+      <button class="btn sm ghost" id="igCap" type="button">Copy caption again</button></div>`;
+  }
+  if(b.dataset.h===h) return; b.dataset.h=h; b.innerHTML=h;
+  $('#igPrep')&&($('#igPrep').onclick=igPrepare);
+  $('#igCap')&&($('#igCap').onclick=copyCaption);
+  $('#igDl')&&($('#igDl').onclick=()=>{ g.files.forEach((f,i)=>setTimeout(()=>downloadFile(f),i*350)); copyCaption() });
+  $('#igShare')&&($('#igShare').onclick=async()=>{
+    const t=finalCaption(D()); if(t) navigator.clipboard.writeText(t).catch(()=>{});
+    try{ await navigator.share({files:g.files}); toast('In Instagram pick Feed. Paste the caption on the last screen.') }
+    catch(e){ if(e&&e.name!=='AbortError'){ toast('Sharing failed. Downloading the files instead.'); g.files.forEach((f,i)=>setTimeout(()=>downloadFile(f),i*350)) } }
+  });
 }
 async function copyCaption(){
   const p=D(), t=finalCaption(p); if(!t){toast('Nothing to copy yet');return}
