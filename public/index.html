@@ -1203,7 +1203,7 @@ function paintIG(){
       ${g.urls.length?`<div class="saved-imgs">${g.urls.map((u,i)=>`<div style="position:relative"><img src="${u}" alt="Slide ${i+1}"><span class="n" style="position:absolute;left:4px;top:4px;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 6px;font:700 11px/18px var(--mono)">${i+1}</span></div>`).join('')}</div>`:''}
       ${can?`<button class="btn primary" id="igShare" type="button">Open share sheet → Instagram</button>`:`<button class="btn primary" id="igDl" type="button">Download ${n>1?n+' files':'file'}</button>`}
       <ol class="small" style="margin:0;padding-left:20px"><li>${can?'Pick <strong>Instagram</strong>, then <strong>Feed</strong>'+(g.video?' (or Reels)':'')+'.':'Add the files to your phone, then open Instagram → + → Post.'}</li>${n>1?'<li>All '+n+' slides arrive together as one carousel, in this order. If Instagram shows only one, tap the stacked-squares icon and select them in 1, 2, 3 order.</li>':''}<li>On the last screen, paste the caption (long-press the caption box → Paste).</li></ol>
-      ${S.igErr?`<div class="small" style="color:var(--accent);user-select:text">Share failed: ${esc(S.igErr)}<br>Your files were not lost: use <strong>Download</strong> below, then in Instagram tap + → Post, pick them from your gallery with the multi-select icon in 1, 2, 3 order, and paste the caption.<div class="row" style="margin-top:6px"><button class="btn sm" id="igLight" type="button">Try lighter files</button><button class="btn sm" id="igDl2" type="button">Download files</button></div></div>`:''}
+      ${S.igErr?`<div class="small" style="color:var(--accent);user-select:text">Share failed: ${esc(S.igErr)}<br>Your files were not lost: use <strong>Download</strong> below, then in Instagram tap + → Post, pick them from your gallery with the multi-select icon in 1, 2, 3 order, and paste the caption.<div class="row" style="margin-top:6px"><button class="btn sm" id="igLight" type="button">Try lighter files</button><button class="btn sm" id="igOne" type="button">Test with 1 photo</button><button class="btn sm" id="igDl2" type="button">Download files</button></div></div>`:''}
       <button class="btn sm ghost" id="igCap" type="button">Copy caption again</button></div>`;
   }
   if(b.dataset.h===h) return; b.dataset.h=h; b.innerHTML=h;
@@ -1212,11 +1212,11 @@ function paintIG(){
   $('#igDl2')&&($('#igDl2').onclick=()=>{ g.files.forEach((f,i)=>setTimeout(()=>downloadFile(f),i*350)) });
   $('#igDl')&&($('#igDl').onclick=()=>{ g.files.forEach((f,i)=>setTimeout(()=>downloadFile(f),i*350)); copyCaption() });
   const doShare=async files=>{
-    const t=finalCaption(D()); if(t) navigator.clipboard.writeText(t).catch(()=>{});
-    try{ await navigator.share({files}); S.igErr=''; toast('In Instagram pick Feed. Paste the caption on the last screen.') }
+    try{ const pr=navigator.share({files}); S.igErr=''; await pr; const t=finalCaption(D()); if(t) navigator.clipboard.writeText(t).catch(()=>{}); toast('In Instagram pick Feed. Paste the caption on the last screen.') }
     catch(e){ if(e&&e.name==='AbortError') return; S.igErr=(e&&e.name||'Error')+': '+(e&&e.message||'unknown')+' ('+files.length+' files, '+Math.round(files.reduce((a,f)=>a+f.size,0)/1024)+' KB)'; b.dataset.h=''; paintIG() }
   };
   $('#igShare')&&($('#igShare').onclick=()=>doShare(g.files));
+  $('#igOne')&&($('#igOne').onclick=()=>doShare(g.files.slice(0,1)));
   $('#igLight')&&($('#igLight').onclick=async()=>{
     const bt=$('#igLight'); bt.disabled=true; bt.textContent='Making lighter files…';
     const cs=await renderSlides(D(),1080), blobs=await Promise.all(cs.map(c=>new Promise(r=>c.toBlob(r,'image/jpeg',.78))));
